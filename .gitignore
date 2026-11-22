@@ -1,0 +1,170 @@
+
+# ==================================================
+# POWERGYM MOBILE - GITIGNORE
+# ==================================================
+
+# --------------------------------------------------
+# General temporary files
+# --------------------------------------------------
+*.class
+*.log
+*.pyc
+*.swp
+*.tmp
+*.bak
+*.old
+.DS_Store
+Thumbs.db
+*.orig
+
+# --------------------------------------------------
+# Editor and IDE
+# --------------------------------------------------
+.atom/
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.history
+
+# --------------------------------------------------
+# Flutter and Dart
+# --------------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+**/doc/api/
+**/generated_plugin_registrant.dart
+.widget_preview/
+**/coverage/
+
+# Flutter build output
+.build/
+.buildlog/
+**/build/
+
+# Flutter generated metadata
+app.*.symbols
+app.*.map.json
+
+# Flutter migration
+migrate_working_dir/
+
+# --------------------------------------------------
+# Android / Gradle
+# --------------------------------------------------
+.gradle/
+**/.gradle/
+android/.gradle/
+android/.kotlin/
+android/.cxx/
+.cxx/
+
+# Android local configuration
+android/local.properties
+android/key.properties
+
+# Android build variants
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# Android generated build artifacts
+app/generated/
+app/intermediates/
+app/.transforms/
+app/.cxx/
+
+# Additional root-level Android build output
+app/kotlin/
+app/outputs/
+app/tmp/
+
+# APK / App Bundle
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Signing files
+*.jks
+*.keystore
+
+# --------------------------------------------------
+# iOS
+# --------------------------------------------------
+**/ios/Flutter/.last_build_id
+ios/Flutter/Flutter.framework/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/.flutter-plugins-dependencies
+ios/Runner/GeneratedPluginRegistrant.*
+
+# --------------------------------------------------
+# macOS
+# --------------------------------------------------
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Flutter/ephemeral/
+
+# --------------------------------------------------
+# Windows
+# --------------------------------------------------
+windows/flutter/ephemeral/
+
+# --------------------------------------------------
+# Linux
+# --------------------------------------------------
+linux/flutter/ephemeral/
+
+# --------------------------------------------------
+# Swift / Xcode
+# --------------------------------------------------
+.swiftpm/
+.svn/
+
+# --------------------------------------------------
+# Environment and sensitive configuration
+# --------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# Firebase service account credentials
+service-account*.json
+*-service-account.json
+
+# --------------------------------------------------
+# Temporary archives and exported files
+# --------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# --------------------------------------------------
+# Database and local development files
+# --------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+
+# --------------------------------------------------
+# Operating system
+# --------------------------------------------------
+.Trash-*
+# Accidental research documents
+app/*.pdf
+
+# Ignore duplicate Firebase configuration
+/app/google-services.json
+
+# Ignore unused deep link configuration
+/app/deeplink.json

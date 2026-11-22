@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "147342384953",
+    "project_id": "powergym-2e41f",
+    "storage_bucket": "powergym-2e41f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:147342384953:android:ae22417cccd06ba11592e8",
+        "android_client_info": {
+          "package_name": "com.powergym.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNx5MuGVo6oaMdVoViQbtgOrocLBvXaYM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
