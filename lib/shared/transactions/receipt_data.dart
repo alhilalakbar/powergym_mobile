@@ -19,15 +19,38 @@ ReceiptStatus receiptStatus(String? status) => switch (status) {
 };
 
 class ReceiptLine {
-  const ReceiptLine({required this.name, required this.quantity, required this.subtotal});
+  const ReceiptLine({
+    required this.name,
+    required this.quantity,
+    required this.subtotal,
+  });
   final String name;
   final String quantity;
   final String subtotal;
 }
 
 class MembershipReceiptData {
-  const MembershipReceiptData({required this.code, required this.date, required this.member, required this.memberCode, required this.packageName, required this.duration, required this.startDate, required this.endDate, required this.amount, required this.method, required this.status});
-  final String code, date, member, memberCode, packageName, amount, method, status;
+  const MembershipReceiptData({
+    required this.code,
+    required this.date,
+    required this.member,
+    required this.memberCode,
+    required this.packageName,
+    required this.duration,
+    required this.startDate,
+    required this.endDate,
+    required this.amount,
+    required this.method,
+    required this.status,
+  });
+  final String code,
+      date,
+      member,
+      memberCode,
+      packageName,
+      amount,
+      method,
+      status;
   final int? duration;
   final String? startDate, endDate;
   ReceiptStatus get statusKind => receiptStatus(status);
@@ -39,10 +62,16 @@ class MembershipReceiptData {
       date: formatMobileDate(payment.paymentDate),
       member: membership?.member?.name ?? 'Member #${payment.membershipId}',
       memberCode: membership?.member?.code ?? '—',
-      packageName: membership?.package?.name ?? 'Membership #${payment.membershipId}',
+      packageName:
+          membership?.package?.name ?? 'Membership #${payment.membershipId}',
       duration: membership?.packageDurationSnapshot,
-      startDate: membership?.startDate,
-      endDate: membership?.endDate,
+      startDate: membership?.startDate == null
+          ? null
+          : formatMobileDate(membership!.startDate),
+
+      endDate: membership?.endDate == null
+          ? null
+          : formatMobileDate(membership!.endDate),
       amount: formatMobileCurrency(payment.amount),
       method: payment.method.toUpperCase(),
       status: payment.status ?? 'pending',
@@ -51,7 +80,16 @@ class MembershipReceiptData {
 }
 
 class SalesReceiptData {
-  const SalesReceiptData({required this.code, required this.date, required this.lines, required this.total, required this.method, required this.status, this.operatorName, this.successfulAt});
+  const SalesReceiptData({
+    required this.code,
+    required this.date,
+    required this.lines,
+    required this.total,
+    required this.method,
+    required this.status,
+    this.operatorName,
+    this.successfulAt,
+  });
   final String code, date, total, method, status;
   final List<ReceiptLine> lines;
   final String? operatorName, successfulAt;
@@ -60,11 +98,16 @@ class SalesReceiptData {
   factory SalesReceiptData.fromModel(SaleModel sale) => SalesReceiptData(
     code: sale.code,
     date: formatMobileDate(sale.saleDate),
-    lines: sale.details.map((detail) => ReceiptLine(
-      name: detail.product?.name ?? 'Produk #${detail.productId}',
-      quantity: '${formatMobileQuantity(detail.quantity)} x ${formatMobileCurrency(detail.unitPrice)}',
-      subtotal: formatMobileCurrency(detail.subtotal),
-    )).toList(growable: false),
+    lines: sale.details
+        .map(
+          (detail) => ReceiptLine(
+            name: detail.product?.name ?? 'Produk #${detail.productId}',
+            quantity:
+                '${formatMobileQuantity(detail.quantity)} x ${formatMobileCurrency(detail.unitPrice)}',
+            subtotal: formatMobileCurrency(detail.subtotal),
+          ),
+        )
+        .toList(growable: false),
     total: formatMobileCurrency(sale.total),
     method: sale.method.toUpperCase(),
     status: sale.status,
@@ -73,7 +116,15 @@ class SalesReceiptData {
 }
 
 class VisitReceiptData {
-  const VisitReceiptData({required this.code, required this.date, required this.fee, required this.method, required this.status, required this.paidAt, required this.operatorName});
+  const VisitReceiptData({
+    required this.code,
+    required this.date,
+    required this.fee,
+    required this.method,
+    required this.status,
+    required this.paidAt,
+    required this.operatorName,
+  });
   final String code, date, fee, method, status, operatorName;
   final String? paidAt;
   ReceiptStatus get statusKind => receiptStatus(status);
