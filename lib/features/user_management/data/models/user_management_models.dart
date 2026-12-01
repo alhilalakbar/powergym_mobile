@@ -63,7 +63,6 @@ class PasswordResetResult {
   }
 }
 
-// IDs are fixed by the verified backend RoleSeeder: 1 Owner, 2 Admin, 3 Kasir.
 const userRoles = <UserRoleModel>[
   UserRoleModel(id: 1, name: 'Owner'),
   UserRoleModel(id: 2, name: 'Admin'),

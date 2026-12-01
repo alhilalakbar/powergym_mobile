@@ -73,6 +73,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _AuthRouterRefreshNotifier();
   ref.onDispose(refreshNotifier.dispose);
   ref.listen(authControllerProvider, (_, next) => refreshNotifier.refresh());
+
   return GoRouter(
     initialLocation: '/auth-loading',
     refreshListenable: refreshNotifier,
@@ -85,7 +86,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/auth-loading',
         builder: (context, state) => const AuthLoadingPage(),
       ),
-      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginPage(),
+      ),
       GoRoute(
         path: '/mandatory-password-change',
         builder: (context, state) => const MandatoryPasswordChangePage(),
@@ -113,13 +117,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) {
                       final id = int.tryParse(state.pathParameters['id'] ?? '');
                       final extra = state.extra;
+
                       if (extra is! MembershipPackageModel &&
-                          (id == null || id <= 0))
+                          (id == null || id <= 0)) {
                         return const Scaffold(
-                          body: Center(child: Text('ID paket tidak valid.')),
+                          body: Center(
+                            child: Text('ID paket tidak valid.'),
+                          ),
                         );
+                      }
+
                       return PackageFormPage(
-                        package: extra is MembershipPackageModel ? extra : null,
+                        package: extra is MembershipPackageModel
+                            ? extra
+                            : null,
                         packageId: extra is MembershipPackageModel ? null : id,
                       );
                     },
@@ -147,10 +158,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) {
                       final id = int.tryParse(state.pathParameters['id'] ?? '');
                       final extra = state.extra;
-                      if (extra is! ProductModel && (id == null || id <= 0))
+
+                      if (extra is! ProductModel && (id == null || id <= 0)) {
                         return const Scaffold(
-                          body: Center(child: Text('ID produk tidak valid.')),
+                          body: Center(
+                            child: Text('ID produk tidak valid.'),
+                          ),
                         );
+                      }
+
                       return ProductFormPage(
                         product: extra is ProductModel ? extra : null,
                         productId: extra is ProductModel ? null : id,
@@ -186,6 +202,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       final memberId = int.tryParse(
                         state.pathParameters['memberId'] ?? '',
                       );
+
                       if (memberId == null || memberId <= 0) {
                         return const Scaffold(
                           body: SafeArea(
@@ -195,7 +212,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           ),
                         );
                       }
+
                       final extra = state.extra;
+
                       return MemberFormPage(
                         member: extra is MemberModel ? extra : null,
                         memberId: extra is MemberModel ? null : memberId,
@@ -225,10 +244,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) {
                       final id = int.tryParse(state.pathParameters['id'] ?? '');
                       final extra = state.extra;
-                      if (extra is! CategoryModel && (id == null || id <= 0))
+
+                      if (extra is! CategoryModel &&
+                          (id == null || id <= 0)) {
                         return const Scaffold(
-                          body: Center(child: Text('ID kategori tidak valid.')),
+                          body: Center(
+                            child: Text('ID kategori tidak valid.'),
+                          ),
                         );
+                      }
+
                       return CategoryFormPage(
                         category: extra is CategoryModel ? extra : null,
                         categoryId: extra is CategoryModel ? null : id,
@@ -258,10 +283,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) {
                       final id = int.tryParse(state.pathParameters['id'] ?? '');
                       final extra = state.extra;
-                      if (extra is! SupplierModel && (id == null || id <= 0))
+
+                      if (extra is! SupplierModel &&
+                          (id == null || id <= 0)) {
                         return const Scaffold(
-                          body: Center(child: Text('ID supplier tidak valid.')),
+                          body: Center(
+                            child: Text('ID supplier tidak valid.'),
+                          ),
                         );
+                      }
+
                       return SupplierFormPage(
                         supplier: extra is SupplierModel ? extra : null,
                         supplierId: extra is SupplierModel ? null : id,
@@ -299,11 +330,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) {
                       final id = int.tryParse(state.pathParameters['id'] ?? '');
                       final extra = state.extra;
+
                       if (extra is! UserModel && (id == null || id <= 0)) {
                         return const Scaffold(
-                          body: Center(child: Text('ID pengguna tidak valid.')),
+                          body: Center(
+                            child: Text('ID pengguna tidak valid.'),
+                          ),
                         );
                       }
+
                       return UserFormPage(
                         user: extra is UserModel ? extra : null,
                         userId: extra is UserModel ? null : id,
@@ -336,6 +371,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'edit',
                     builder: (context, state) {
                       final request = state.extra;
+
                       if (request is! PurchaseRequestModel) {
                         return const Scaffold(
                           body: Center(
@@ -343,6 +379,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           ),
                         );
                       }
+
                       return PurchaseRequestFormPage(request: request);
                     },
                   ),
@@ -350,6 +387,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'decision',
                     builder: (context, state) {
                       final request = state.extra;
+
                       if (request is! PurchaseRequestModel) {
                         return const Scaffold(
                           body: Center(
@@ -357,6 +395,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           ),
                         );
                       }
+
                       return PurchaseRequestDecisionPage(request: request);
                     },
                   ),
@@ -401,7 +440,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
                   if (id == null || id <= 0) {
                     return const Scaffold(
-                      body: Center(child: Text('ID penerimaan tidak valid.')),
+                      body: Center(
+                        child: Text('ID penerimaan tidak valid.'),
+                      ),
                     );
                   }
 
@@ -439,7 +480,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/membership-transactions',
-            builder: (context, state) => const MembershipTransactionsPage(),
+            builder: (context, state) =>
+                const MembershipTransactionsPage(),
             routes: [
               GoRoute(
                 path: 'new',
@@ -451,7 +493,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: ':id',
-                builder: (context, state) => MembershipTransactionDetailPage(
+                builder: (context, state) =>
+                    MembershipTransactionDetailPage(
                   id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                 ),
               ),
@@ -462,6 +505,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   final display = extra is ({String name, String code})
                       ? extra
                       : null;
+
                   return MemberMembershipHistoryPage(
                     memberId:
                         int.tryParse(state.pathParameters['memberId'] ?? '') ??
@@ -539,7 +583,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'purchases/:id',
-                builder: (context, state) => PurchasingReportDetailPage(
+                builder: (context, state) =>
+                    PurchasingReportDetailPage(
                   id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                 ),
               ),
@@ -554,76 +599,188 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 String? authRedirect({
   required AuthState auth,
   required String location,
-  Iterable<MobileRouteAccess> routes = MobileRouteRegistry.authenticatedRoutes,
+  Iterable<MobileRouteAccess> routes =
+      MobileRouteRegistry.authenticatedRoutes,
 }) {
   if (auth.status == AuthStatus.initializing) {
     return location == '/auth-loading' ? null : '/auth-loading';
   }
+
   if (auth.status == AuthStatus.error &&
       auth.errorContext == AuthErrorContext.session) {
     return location == '/auth-loading' ? null : '/auth-loading';
   }
-  if (!auth.isAuthenticated) return location == '/login' ? null : '/login';
+
+  if (!auth.isAuthenticated) {
+    return location == '/login' ? null : '/login';
+  }
+
   if (auth.user?.mustChangePassword == true) {
     return location == '/mandatory-password-change'
         ? null
         : '/mandatory-password-change';
   }
+
   final access = identical(routes, MobileRouteRegistry.authenticatedRoutes)
       ? MobileRouteRegistry.find(location)
       : routes
-            .where(
-              (route) =>
-                  location == route.path ||
-                  location.startsWith('${route.path}/'),
-            )
-            .firstOrNull;
+          .where(
+            (route) =>
+                location == route.path ||
+                location.startsWith('${route.path}/'),
+          )
+          .firstOrNull;
+
   if (access != null &&
       !access.allows(MobileNavigationRoleMapper.fromUser(auth.user!)) &&
       location != '/settings') {
     return '/settings';
   }
-  if (location == '/login' || location == '/auth-loading') return '/dashboard';
-  if (location == '/mandatory-password-change') return '/settings';
+
+  if (location == '/login' || location == '/auth-loading') {
+    return '/dashboard';
+  }
+
+  if (location == '/mandatory-password-change') {
+    return '/settings';
+  }
+
   return null;
 }
 
 class AuthLoadingPage extends ConsumerStatefulWidget {
   const AuthLoadingPage({super.key});
+
   @override
   ConsumerState<AuthLoadingPage> createState() => _AuthLoadingPageState();
 }
 
-class _AuthLoadingPageState extends ConsumerState<AuthLoadingPage> {
+class _AuthLoadingPageState extends ConsumerState<AuthLoadingPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animationController;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<double> _scaleAnimation;
+
   @override
   void initState() {
     super.initState();
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+
+    _fadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeIn,
+    );
+
+    _scaleAnimation = Tween<double>(
+      begin: 0.75,
+      end: 1.0,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOutBack,
+      ),
+    );
+
+    _animationController.forward();
+
     Future<void>.microtask(
       () => ref.read(authControllerProvider.notifier).restoreSession(),
     );
   }
 
   @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final error = auth.error;
+
     return Scaffold(
-      body: Center(
-        child: error == null
-            ? const CircularProgressIndicator()
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Sesi tidak dapat diverifikasi.'),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => ref
-                        .read(authControllerProvider.notifier)
-                        .continueToLogin(),
-                    child: const Text('Masuk kembali'),
-                  ),
-                ],
-              ),
+      backgroundColor: const Color(0xFF111318),
+      body: SafeArea(
+        child: Center(
+          child: error == null
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: ScaleTransition(
+                        scale: _scaleAnimation,
+                        child: Image.asset(
+                          'assets/images/power_gym_logo.png',
+                          width: 140,
+                          height: 140,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'POWER GYM',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 3,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'CALISTHENIC MANAGEMENT SYSTEM',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    const SizedBox(
+                      width: 25,
+                      height: 25,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Color(0xFFFF8A00),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Memuat aplikasi...',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Sesi tidak dapat diverifikasi.',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => ref
+                          .read(authControllerProvider.notifier)
+                          .continueToLogin(),
+                      child: const Text('Masuk kembali'),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

@@ -26,27 +26,23 @@ class TransactionReceiptActions {
   static Future<GeneratedTransactionReceipt> membership(
     MembershipPaymentModel payment,
   ) async => GeneratedTransactionReceipt(
-    bytes: await ReceiptPdfRenderer.membership(
-      MembershipReceiptData.fromModel(payment),
-    ),
+    bytes: await ReceiptPdfRenderer.render(ReceiptData.membership(payment)),
     filename: 'membership-${payment.code}.pdf',
     title: 'Nota ${payment.code}',
     status: payment.status ?? 'pending',
   );
   static Future<GeneratedTransactionReceipt> sales(SaleModel sale) async =>
       GeneratedTransactionReceipt(
-        bytes: await ReceiptPdfRenderer.sales(SalesReceiptData.fromModel(sale)),
+        bytes: await ReceiptPdfRenderer.render(ReceiptData.sales(sale)),
         filename: 'sale-${sale.code}.pdf',
         title: 'Nota ${sale.code}',
         status: sale.status,
       );
   static Future<GeneratedTransactionReceipt> visit(VisitModel visit) async =>
       GeneratedTransactionReceipt(
-        bytes: await ReceiptPdfRenderer.visit(
-          VisitReceiptData.fromModel(visit),
-        ),
+        bytes: await ReceiptPdfRenderer.render(ReceiptData.visit(visit)),
         filename: 'visit-${visit.code}.pdf',
-        title: 'Receipt ${visit.code}',
+        title: 'Nota ${visit.code}',
         status: visit.status,
       );
 
@@ -54,19 +50,19 @@ class TransactionReceiptActions {
     MembershipPaymentModel payment,
     PrinterConfig printer,
   ) async => _print(
-    ReceiptEscPosRenderer.membership(MembershipReceiptData.fromModel(payment)),
+    await ReceiptEscPosRenderer.render(ReceiptData.membership(payment)),
     printer,
   );
   static Future<void> printSales(SaleModel sale, PrinterConfig printer) async =>
       _print(
-        ReceiptEscPosRenderer.sales(SalesReceiptData.fromModel(sale)),
+        await ReceiptEscPosRenderer.render(ReceiptData.sales(sale)),
         printer,
       );
   static Future<void> printVisit(
     VisitModel visit,
     PrinterConfig printer,
   ) async => _print(
-    ReceiptEscPosRenderer.visit(VisitReceiptData.fromModel(visit)),
+    await ReceiptEscPosRenderer.render(ReceiptData.visit(visit)),
     printer,
   );
 

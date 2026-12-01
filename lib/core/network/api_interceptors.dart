@@ -27,8 +27,7 @@ class BearerTokenInterceptor extends Interceptor {
       try {
         await onUnauthorized?.call();
       } catch (_) {
-        // A failed local cleanup must not prevent Dio from forwarding the
-        // original unauthorized response to the requesting caller.
+
       }
     }
     handler.next(err);

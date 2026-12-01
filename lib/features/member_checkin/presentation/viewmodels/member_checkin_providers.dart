@@ -140,9 +140,7 @@ class MemberCheckinController extends Notifier<MemberCheckinState> {
           .preview(uid);
       if (ref.mounted && state.uid == uid)
         state = state.copyWith(preview: result, previewBusy: false);
-      // Desktop performs check-in immediately after successful eligibility
-      // preview. Keep the backend validation sequence without a second UI
-      // confirmation action.
+
       await checkin();
     } catch (error) {
       if (ref.mounted)

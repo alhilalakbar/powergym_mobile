@@ -62,8 +62,7 @@ class MemberStatusController extends Notifier<MemberStatusState> {
       clearResult: true,
     );
     try {
-      // Reuse the existing NFC lifecycle, UID conversion, poll timeout, and
-      // finish() handling used by check-in and RFID management.
+
       final scan = await ref.read(nfcReaderProvider).scan();
       if (!ref.mounted) return;
       state = state.copyWith(

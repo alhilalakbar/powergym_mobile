@@ -1,8 +1,3 @@
-/// Converts Android NFC hexadecimal UID bytes to the legacy decimal UID format
-/// stored by the existing Power Gym RFID reader/database.
-///
-/// For example, bytes `2A DD FF 84` are interpreted unsigned little-endian as
-/// decimal `2231360810`. Decimal strings and unsupported formats are preserved.
 String normalizeRfidUid(String rawUid) {
   final value = rawUid.trim();
   if (RegExp(r'^\d+$').hasMatch(value)) return value;

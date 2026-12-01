@@ -1,7 +1,3 @@
-/// Formats backend dates for the Mobile presentation layer.
-///
-/// Date-only values remain date-only. Timestamp values are interpreted as an
-/// instant and displayed in the operational Asia/Jakarta timezone.
 String formatMobileDate(String? value) {
   if (value == null || value.trim().isEmpty) return '-';
   final raw = value.trim();

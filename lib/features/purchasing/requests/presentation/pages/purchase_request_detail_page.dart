@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:powergym_mobile/features/purchasing/requests/presentation/pages/purchase_request_decision_page.dart';
 import 'package:powergym_mobile/core/exceptions/app_exception.dart';
 import 'package:powergym_mobile/core/formatters/date_time_formatter.dart';
 import 'package:powergym_mobile/core/theme/app_colors.dart';
 import 'package:powergym_mobile/core/theme/app_spacing.dart';
+import 'package:powergym_mobile/features/authentication/presentation/viewmodels/auth_providers.dart';
+import 'package:powergym_mobile/features/purchasing/requests/data/models/purchase_request_models.dart';
+import 'package:powergym_mobile/features/purchasing/requests/presentation/pages/purchase_request_decision_page.dart';
+import 'package:powergym_mobile/features/purchasing/requests/presentation/viewmodels/purchase_request_providers.dart';
+import 'package:powergym_mobile/features/purchasing/requests/presentation/widgets/purchase_request_status.dart';
+import 'package:powergym_mobile/features/purchasing/shared/presentation/pages/purchase_document_preview_page.dart';
 import 'package:powergym_mobile/widgets/async_states.dart';
 import 'package:powergym_mobile/widgets/mobile_card_primitives.dart';
 import 'package:powergym_mobile/widgets/status_badge.dart';
-import 'package:powergym_mobile/features/purchasing/requests/data/models/purchase_request_models.dart';
-import 'package:powergym_mobile/features/purchasing/shared/presentation/pages/purchase_document_preview_page.dart';
-import 'package:powergym_mobile/features/purchasing/requests/presentation/viewmodels/purchase_request_providers.dart';
-import 'package:powergym_mobile/features/purchasing/requests/presentation/widgets/purchase_request_status.dart';
 
 class PurchaseRequestDetailPage extends ConsumerWidget {
   const PurchaseRequestDetailPage({required this.id, super.key});
@@ -75,6 +75,10 @@ class PurchaseRequestDetailPage extends ConsumerWidget {
     WidgetRef ref,
     PurchaseRequestModel request,
   ) {
+    final currentUser = ref.watch(authControllerProvider).user;
+
+    final canDecide = currentUser?.isOwner ?? false;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -88,6 +92,7 @@ class PurchaseRequestDetailPage extends ConsumerWidget {
           'Identitas permintaan',
           _identityContent(context, request),
         ),
+
         _section(
           context,
           'Rincian produk',
@@ -109,17 +114,20 @@ class PurchaseRequestDetailPage extends ConsumerWidget {
                   'Permintaan ini menunggu keputusan Owner.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      _openDecision(context, ref, request);
-                    },
-                    icon: const Icon(Icons.fact_check_outlined),
-                    label: const Text('Buat Keputusan'),
+
+                if (canDecide) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        _openDecision(context, ref, request);
+                      },
+                      icon: const Icon(Icons.fact_check_outlined),
+                      label: const Text('Buat Keputusan'),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -158,11 +166,14 @@ class PurchaseRequestDetailPage extends ConsumerWidget {
           style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
+
         const SizedBox(height: AppSpacing.sm),
+
         StatusBadge(
           label: purchaseRequestStatusLabel(request.status),
           color: purchaseRequestStatusColor(request.status),
         ),
+
         const Divider(height: AppSpacing.lg),
 
         _field('Tanggal pengajuan', formatMobileDate(request.date)),
@@ -201,6 +212,7 @@ class PurchaseRequestDetailPage extends ConsumerWidget {
           icon: const Icon(Icons.picture_as_pdf_outlined),
           label: const Text('Dokumen Permintaan'),
         ),
+
         if (request.status != 'pending')
           OutlinedButton.icon(
             onPressed: () {
@@ -274,18 +286,23 @@ class PurchaseRequestDetailPage extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w800),
             ),
+
             if (detail.product?.code != null)
               Text(
                 detail.product!.code,
                 style: const TextStyle(color: AppColors.textSecondary),
               ),
+
             const Divider(height: AppSpacing.lg),
+
             _quantityRow('Diminta', detail.requested),
+
             _quantityRow(
               'Disetujui',
               detail.approved,
               pending: detail.approved == null,
             ),
+
             if (detail.note.trim().isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(

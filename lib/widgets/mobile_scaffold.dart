@@ -235,7 +235,6 @@ class MobileScaffold extends ConsumerWidget {
     }
     if (managementRoute && !canManage) return null;
     if (location == '/members') {
-      // Member creation is available to all roles that can access the list.
     } else if (!managementRoute && !adminOnlyRoute && !canCashier) {
       return null;
     }
