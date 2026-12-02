@@ -1,85 +1,131 @@
 # PowerGym Mobile
 
-PowerGym Mobile adalah aplikasi Flutter untuk mendukung operasional internal pusat kebugaran. Aplikasi ini berkomunikasi dengan PowerGym Laravel REST API dan tidak mengakses database secara langsung.
+PowerGym Mobile adalah aplikasi berbasis Flutter yang dikembangkan untuk mendukung operasional internal pusat kebugaran. Aplikasi ini terhubung dengan PowerGym Laravel REST API untuk mengakses data dan menjalankan proses bisnis. Seluruh akses database dilakukan melalui backend, sehingga aplikasi Mobile tidak berkomunikasi langsung dengan database.
 
-Aplikasi ini ditujukan bagi pengguna internal dengan peran Owner, Admin, dan Kasir. Aplikasi ini bukan aplikasi login mandiri bagi anggota gym. Target build yang tersedia saat ini pada repositori ini adalah Android.
+PowerGym Mobile ditujukan untuk pengguna internal dengan peran Owner, Admin, dan Kasir. Aplikasi ini bukan aplikasi login mandiri yang digunakan oleh anggota gym.
 
-- **PowerGym API:** <https://github.com/alhilalakbar/powergym-api>
+Target platform yang tersedia pada repositori ini adalah Android.
+
+**Repositori terkait:**
+- **PowerGym API:** https://github.com/alhilalakbar/powergym-api
 - **PowerGym Mobile:** https://github.com/alhilalakbar/powergym_mobile
 
 ## Daftar Isi
 
 - [Fitur](#fitur)
-- [Teknologi yang digunakan](#teknologi-yang-digunakan)
+- [Teknologi yang Digunakan](#teknologi-yang-digunakan)
 - [Arsitektur](#arsitektur)
-- [Struktur proyek](#struktur-proyek)
-- [Penyiapan repositori](#penyiapan-repositori)
-- [Lingkungan pengembangan](#lingkungan-pengembangan)
-- [Penyiapan backend](#penyiapan-backend)
-- [Penyiapan aplikasi Mobile](#penyiapan-aplikasi-mobile)
+- [Struktur Proyek](#struktur-proyek)
+- [Penyiapan Repositori](#penyiapan-repositori)
+- [Lingkungan Pengembangan](#lingkungan-pengembangan)
+- [Penyiapan Backend](#penyiapan-backend)
+- [Penyiapan Aplikasi Mobile](#penyiapan-aplikasi-mobile)
 - [Konfigurasi API](#konfigurasi-api)
 - [Firebase, NFC, RFID, dan Bluetooth](#firebase-nfc-rfid-dan-bluetooth)
-- [Persyaratan perangkat Android](#persyaratan-perangkat-android)
-- [Menghubungkan perangkat Android](#menghubungkan-perangkat-android)
-- [Menjalankan aplikasi](#menjalankan-aplikasi)
-- [Hasil build Android](#hasil-build-android)
-- [Pengujian dan kualitas kode](#pengujian-dan-kualitas-kode)
-- [Dukungan platform](#dukungan-platform)
-- [Pemecahan masalah](#pemecahan-masalah)
-- [Keterbatasan yang diketahui](#keterbatasan-yang-diketahui)
-- [Dokumentasi resmi](#dokumentasi-resmi)
-- [Kebijakan proyek](#kebijakan-proyek)
+- [Persyaratan Perangkat Android](#persyaratan-perangkat-android)
+- [Menghubungkan Perangkat Android](#menghubungkan-perangkat-android)
+- [Menjalankan Aplikasi](#menjalankan-aplikasi)
+- [Hasil Build Android](#hasil-build-android)
+- [Pengujian dan Kualitas Kode](#pengujian-dan-kualitas-kode)
+- [Dukungan Platform](#dukungan-platform)
+- [Pemecahan Masalah](#pemecahan-masalah)
+- [Keterbatasan yang Diketahui](#keterbatasan-yang-diketahui)
+- [Dokumentasi Resmi](#dokumentasi-resmi)
+- [Kebijakan Proyek](#kebijakan-proyek)
+
 ## Fitur
 
-Modul-modul berikut tersedia dalam kode sumber Mobile. Keberadaan modul tidak otomatis berarti bahwa seluruh alur kerja telah diuji secara menyeluruh pada setiap lingkungan backend.
+PowerGym Mobile menyediakan berbagai modul untuk mendukung kegiatan operasional pusat kebugaran.
 
-- **Autentikasi dan operasional:** login, pemulihan sesi, logout, perubahan profil/kata sandi, dashboard, manajemen member, membership, kunjungan, status member, dan check-in member.
+Fitur yang tersedia dalam kode sumber meliputi:
+
+- **Autentikasi dan operasional:** login, pemulihan sesi, logout, perubahan profil dan kata sandi, dashboard, manajemen member, membership, kunjungan, status member, serta check-in member.
 - **RFID dan transaksi:** manajemen kartu RFID, pembayaran membership, penjualan, dan riwayat transaksi.
-- **Master data:** paket, produk, kategori, pemasok, dan pengguna.
-- **Pembelian dan persediaan:** permintaan pembelian, pembelian stok, penerimaan pembelian, stok awal, laporan, dan alur kerja recycle bin yang tersedia di aplikasi.
-- **Fitur perangkat dan pendukung:** registrasi Firebase Cloud Messaging, pembacaan UID NFC, pencetakan termal melalui Bluetooth, pembuatan/pratinjau/berbagi struk PDF, dan pengaturan aplikasi.
+- **Master data:** manajemen paket membership, produk, kategori, pemasok, dan pengguna.
+- **Pembelian dan persediaan:** permintaan pembelian, pembelian stok, penerimaan pembelian, stok awal, laporan, dan pengelolaan data melalui Recycle Bin.
+- **Fitur perangkat dan pendukung:** registrasi Firebase Cloud Messaging, pembacaan UID NFC, pencetakan termal melalui Bluetooth, pembuatan dan pratinjau struk PDF, berbagi dokumen, serta pengaturan aplikasi.
 
-## Teknologi yang digunakan
+Ketersediaan modul dalam source code tidak selalu berarti seluruh alur operasional telah diuji pada setiap kombinasi perangkat dan lingkungan backend.
 
-| Komponen | Penggunaan | Nilai atau paket yang diperiksa |
-| --- | --- | --- |
+## Teknologi yang Digunakan
+
+| Komponen | Penggunaan | Teknologi |
+|---|---|---|
 | Flutter | Kerangka kerja aplikasi | Stable 3.47.8 |
-| Dart | Bahasa dan runtime Flutter | 3.13.7 |
-| Riverpod | Manajemen state dan pengelolaan dependensi | `flutter_riverpod` |
-| Dio | Komunikasi HTTP | `dio` |
-| GoRouter | Navigasi dan pengalihan rute | `go_router` |
-| Penyimpanan aman | Penyimpanan token akses | `flutter_secure_storage` |
-| NFC | Pembacaan tag NFC dan UID | `flutter_nfc_kit` 3.7.0 |
+| Dart | Bahasa pemrograman | 3.13.7 |
+| State Management | Pengelolaan state dan dependensi | `flutter_riverpod` |
+| HTTP Client | Komunikasi dengan REST API | `dio` |
+| Routing | Navigasi dan pengalihan rute | `go_router` |
+| Secure Storage | Penyimpanan token akses | `flutter_secure_storage` |
+| NFC | Pembacaan tag dan UID NFC | `flutter_nfc_kit` 3.7.0 |
 | Firebase | Inisialisasi dan notifikasi push | `firebase_core`, `firebase_messaging` |
-| Printer | Pencetakan termal melalui Bluetooth | `flutter_esc_pos_bluetooth_universal` |
-| Dokumen | Pembuatan, pratinjau, dan berbagi PDF | `pdf`, `pdfx`, `share_plus` |
-| Backend | REST API dan logika bisnis | Laravel, Sanctum, MySQL/MariaDB |
+| Bluetooth Printer | Pencetakan termal | `flutter_esc_pos_bluetooth_universal` |
+| PDF | Pembuatan dan pratinjau dokumen | `pdf`, `pdfx`, `share_plus` |
+| Backend | REST API dan logika bisnis | Laravel, Sanctum |
+| Database | Penyimpanan data operasional | MySQL/MariaDB |
 
-`pubspec.yaml` mendeklarasikan dependensi dan `pubspec.lock` mencatat versi hasil resolusinya. Pertahankan lockfile tersebut agar versi dependensi tidak berubah tanpa keputusan manajemen dependensi yang jelas.
+Daftar dependency aplikasi dikelola melalui `pubspec.yaml`, sedangkan `pubspec.lock` menyimpan versi package yang telah diselesaikan.
+
+Pertahankan `pubspec.lock` di repositori agar setiap developer menggunakan versi dependency yang konsisten.
 
 ## Arsitektur
 
-Proyek menggunakan struktur feature-first:
+PowerGym Mobile menggunakan pendekatan **Feature-First Architecture** untuk memisahkan kode berdasarkan tanggung jawab dan modul bisnis.
+
+Alur komunikasi aplikasi:
 
 ```text
-Halaman / widget
-     -> Riverpod provider atau notifier
-     -> feature repositori
-     -> ApiClient
-     -> Dio
-     -> Laravel REST API
+Halaman / Widget
+       |
+       v
+Riverpod Provider / Notifier
+       |
+       v
+Feature Repository
+       |
+       v
+ApiClient
+       |
+       v
+Dio HTTP Client
+       |
+       v
+PowerGym Laravel REST API
+       |
+       v
+MySQL / MariaDB
 ```
 
+Pembagian direktori utama:
+
 - `core/` berisi infrastruktur lintas fitur, seperti penyimpanan autentikasi, networking, penanganan exception, routing, navigasi, tema, formatter, NFC, notifikasi, dan layanan printer.
-- `features/` berisi modul bisnis. Setiap feature umumnya memiliki `data/models`, `data/repositories`, file payload/query opsional, serta `presentation/pages`, `presentation/widgets`, dan `presentation/viewmodels`.
+- `features/` berisi modul bisnis. Setiap feature umumnya memiliki `data/models`, `data/repositories`, file payload atau query opsional, serta `presentation/pages`, `presentation/widgets`, dan `presentation/viewmodels`.
 - `shared/` berisi model yang dapat digunakan ulang dan layanan dokumen transaksi.
-- `widgets/` berisi komponen UI Mobile yang dapat digunakan ulang serta komponen untuk status asinkron.
+- `widgets/` berisi komponen antarmuka Mobile yang dapat digunakan ulang serta komponen untuk menangani status asinkron.
 
-`ApiConfig` membaca Dart define saat kompilasi, yaitu `API_BASE_URL`. Repositori mengirim path relatif ke `ApiClient`, lalu `ApiClient` menggunakan Dio. Setelah login, token Bearer Laravel Sanctum disimpan menggunakan `flutter_secure_storage`; interceptor menambahkan token tersebut ke setiap request yang memerlukan autentikasi. Respons tanpa otorisasi akan menghapus sesi lokal.
+### Komunikasi dengan Backend
 
-Pembatasan rute Flutter dan penyembunyian menu hanya merupakan lapisan pengalaman pengguna (UX). Backend tetap menjadi batas keamanan utama dan harus menegakkan otorisasi untuk peran Owner, Admin, dan Kasir.
+Konfigurasi alamat API dikelola melalui `ApiConfig`, yang membaca Dart define bernama `API_BASE_URL`.
 
-## Struktur proyek
+Repository mengirimkan path relatif kepada `ApiClient`, kemudian `ApiClient` menggunakan Dio untuk berkomunikasi dengan Laravel REST API.
+
+Setelah proses login berhasil, token autentikasi Laravel Sanctum disimpan menggunakan `flutter_secure_storage`. Interceptor Dio menambahkan token Bearer pada setiap request yang memerlukan autentikasi.
+
+Apabila server mengembalikan respons tanpa otorisasi, sesi lokal akan dihapus sesuai mekanisme penanganan autentikasi aplikasi.
+
+### Autentikasi dan Otorisasi
+
+Aplikasi mendukung tiga peran pengguna internal:
+
+- Owner
+- Admin
+- Kasir
+
+Pembatasan rute dan penyembunyian menu pada Flutter merupakan bagian dari pengelolaan pengalaman pengguna (UX). Backend tetap bertanggung jawab sebagai batas keamanan utama dengan memvalidasi autentikasi dan otorisasi pada setiap endpoint yang memerlukan perlindungan.
+
+## Struktur Proyek
+
+Struktur utama repositori:
 
 ```text
 powergym_mobile/
@@ -93,7 +139,9 @@ powergym_mobile/
 │   ├── gradle.properties
 │   ├── gradle/wrapper/gradle-wrapper.properties
 │   └── settings.gradle.kts
-├── assets/images/power_gym_logo.png
+├── assets/
+│   └── images/
+│       └── power_gym_logo.png
 ├── lib/
 │   ├── core/
 │   ├── features/
@@ -110,24 +158,32 @@ powergym_mobile/
 └── pubspec.yaml
 ```
 
-Entry point aplikasi adalah `lib/main.dart`. File tersebut menginisialisasi Firebase, membuat Riverpod scope, menginisialisasi notifikasi setelah autentikasi, dan menjalankan `MaterialApp.router`. Isi generated seperti `build/` dan `.dart_tool/` sengaja tidak dicantumkan.
+Entry point aplikasi berada pada `lib/main.dart`.
 
-## Penyiapan repositori
+File tersebut bertanggung jawab untuk menginisialisasi Firebase, membuat Riverpod scope, menginisialisasi notifikasi setelah autentikasi, dan menjalankan `MaterialApp.router`.
 
-PowerGym Mobile dan PowerGym API adalah dua komponen terpisah. Keduanya dapat disimpan di direktori yang tidak saling berdekatan.
+Direktori seperti `build/` dan `.dart_tool/` merupakan hasil generate atau build sehingga tidak dicantumkan sebagai bagian dari struktur source code utama.
 
-### Mendapatkan kode sumber PowerGym Mobile
+## Penyiapan Repositori
 
-Repositori Git PowerGym Mobile menggunakan URL berikut. Jalankan perintah ini untuk mendapatkan kode sumber:
+PowerGym Mobile dan PowerGym API merupakan dua repositori terpisah. Keduanya dapat disimpan dalam direktori kerja yang berbeda.
 
-Buka terminal (Linux) atau PowerShell (Windows). Buat folder kerja terlebih dahulu agar source code tersimpan rapi.
+### Mendapatkan Kode Sumber PowerGym Mobile
+
+Repositori resmi PowerGym Mobile:
+
+https://github.com/alhilalakbar/powergym_mobile
+
+Buka terminal Linux atau Windows PowerShell, kemudian buat direktori kerja.
 
 **Linux:**
 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
+
 git clone https://github.com/alhilalakbar/powergym_mobile.git
+
 cd powergym_mobile
 ```
 
@@ -135,20 +191,23 @@ cd powergym_mobile
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\projects" | Out-Null
+
 Set-Location "$HOME\projects"
+
 git clone https://github.com/alhilalakbar/powergym_mobile.git
+
 Set-Location .\powergym_mobile
 ```
 
-Setelah clone selesai, terminal harus berada di folder `powergym_mobile`, yaitu folder yang berisi `pubspec.yaml`.
+Setelah proses clone selesai, terminal harus berada di direktori `powergym_mobile`, yaitu direktori yang berisi `pubspec.yaml`.
 
-Jika kode sumber Mobile didistribusikan sebagai bagian dari monorepo, gunakan path monorepo yang sesuai:
+Jika source code Mobile berada di dalam monorepo, gunakan direktori yang sesuai:
 
 ```bash
 cd ~/power-gym/frontend/mobile/powergym_mobile
 ```
 
-Pastikan direktori yang digunakan benar:
+Pastikan direktori proyek sudah benar:
 
 ```bash
 pwd
@@ -160,14 +219,18 @@ Perintah terakhir harus berhasil dan file `pubspec.yaml` harus tersedia.
 
 ### Mendapatkan PowerGym API
 
-Gunakan repositori backend resmi berikut secara terpisah dari direktori Mobile:
+Repositori resmi backend:
+
+https://github.com/alhilalakbar/powergym-api
 
 **Linux:**
 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
+
 git clone https://github.com/alhilalakbar/powergym-api.git
+
 cd powergym-api
 ```
 
@@ -175,138 +238,165 @@ cd powergym-api
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\projects" | Out-Null
+
 Set-Location "$HOME\projects"
+
 git clone https://github.com/alhilalakbar/powergym-api.git
+
 Set-Location .\powergym-api
 ```
 
-PowerGym Mobile memerlukan API untuk autentikasi, otorisasi, operasi CRUD, transaksi, laporan, dan data operasional. Backend bertanggung jawab atas akses database dan aturan bisnis yang bersifat kritis.
+PowerGym API diperlukan untuk autentikasi, otorisasi, operasi CRUD, transaksi, laporan, dan pengelolaan data operasional.
 
-## Lingkungan pengembangan
+Backend bertanggung jawab atas akses database dan penerapan aturan bisnis aplikasi.
 
-### Perangkat yang diperlukan
+## Lingkungan Pengembangan
 
-Pasang perangkat pengembangan berikut sebelum menyiapkan aplikasi:
+### Perangkat yang Diperlukan
+
+Sebelum menjalankan proyek, siapkan perangkat pengembangan berikut:
 
 - Git.
-- Flutter SDK dan Dart SDK yang disediakan oleh instalasi Flutter tersebut.
-- JDK yang kompatibel dengan kombinasi Flutter/Gradle/Android pada proyek.
-- Android SDK Command-line Tools, Android SDK Platform, Build-Tools, dan Platform-Tools.
-- Android NDK apabila diperlukan oleh native plugin yang ter-resolve.
-- PHP dan Composer untuk API.
-- Database yang kompatibel dengan MySQL. Instruksi proyek mengidentifikasi MariaDB sebagai database operasional.
+- Flutter SDK dan Dart SDK.
+- JDK yang kompatibel dengan konfigurasi Flutter, Gradle, dan Android pada proyek.
+- Android SDK Command-line Tools.
+- Android SDK Platform, Build-Tools, dan Platform-Tools.
+- Android NDK apabila diperlukan oleh native plugin.
+- PHP dan Composer untuk menjalankan backend.
+- Database yang kompatibel dengan MySQL. PowerGym API menggunakan MariaDB sebagai database operasional.
 
-Android Studio tidak wajib. Android SDK dapat dikelola menggunakan Command-line Tools dan `sdkmanager`.
+Android Studio tidak wajib digunakan. Android SDK dapat dikelola secara mandiri menggunakan Android SDK Command-line Tools dan `sdkmanager`.
 
-### Referensi lingkungan yang diperiksa
+### Referensi Lingkungan Pengembangan
 
-Nilai berikut diamati saat audit. Nilai tersebut tidak seluruhnya merupakan persyaratan minimum:
+Berikut konfigurasi komputer pengembangan yang digunakan:
 
-| Perangkat | Nilai yang diamati |
-| --- | --- |
+| Perangkat | Konfigurasi |
+|---|---|
 | Sistem operasi | Linux Mint 22.3 |
 | Flutter | Stable 3.47.8 |
 | Dart | 3.13.7 |
 | Android SDK | `/home/hillal/Android/Sdk` |
-| Platform / Build-Tools | `android-36` / `36.0.0` |
+| Android Platform | `android-36` |
+| Build-Tools | `36.0.0` |
 | NDK | `28.2.13676358` |
 | Java | OpenJDK 21.0.13.1 |
 | Gradle Wrapper | 9.3.1 |
 | Android Gradle Plugin | 9.1.0 |
-| Plugin Kotlin | 2.4.0 |
+| Kotlin Plugin | 2.4.0 |
 
-### Memasang Flutter dan memeriksa kesiapan komputer
+Konfigurasi tersebut merupakan referensi lingkungan pengembangan, bukan persyaratan minimum untuk seluruh komputer yang menjalankan proyek.
 
-Flutter SDK adalah perangkat pengembangan utama untuk proyek ini. Dart SDK sudah disertakan di dalam Flutter SDK, sehingga kamu tidak perlu memasang Dart secara terpisah jika Flutter sudah terpasang dengan benar.
+### Memasang Flutter dan Memeriksa Kesiapan Komputer
 
-1. Buka panduan instalasi resmi Flutter: <https://docs.flutter.dev/install>.
-2. Pilih sistem operasi komputer yang digunakan (Linux, Windows, atau macOS), lalu ikuti langkah pengunduhan Flutter SDK.
-3. Ekstrak Flutter SDK ke folder yang lokasinya mudah ditemukan dan tidak memerlukan hak akses administrator setiap kali digunakan.
-4. Tambahkan folder `bin` milik Flutter ke `PATH`. Contoh Linux jika Flutter diekstrak ke `~/flutter`:
+Flutter SDK merupakan perangkat utama untuk mengembangkan aplikasi ini.
 
-```bash
-export PATH="$HOME/flutter/bin:$PATH"
-```
+Dart SDK sudah disertakan dalam Flutter SDK sehingga tidak perlu dipasang secara terpisah apabila Flutter telah terinstal dengan benar.
 
-Simpan konfigurasi tersebut pada file konfigurasi shell (misalnya `~/.bashrc` untuk Bash) agar tersedia pada terminal berikutnya. Pada Windows, tambahkan folder `bin` Flutter melalui pengaturan Environment Variables Windows.
+1. Buka dokumentasi instalasi resmi Flutter:
 
-5. Tutup dan buka kembali terminal, lalu periksa apakah Flutter dikenali.
+   https://docs.flutter.dev/install
 
-Android Studio tidak wajib untuk mengedit atau menjalankan perintah Flutter, tetapi Android SDK tetap diperlukan untuk membuat aplikasi Android. Kamu dapat mengelola Android SDK melalui Android Studio atau Android SDK Command-line Tools.
+2. Pilih sistem operasi yang digunakan, kemudian ikuti petunjuk pengunduhan Flutter SDK.
 
-Verifikasi instalasi:
+3. Ekstrak Flutter SDK ke direktori yang mudah diakses.
 
-```bash
-git --version
-flutter --version
-dart --version
-java -version
-flutter doctor -v
-```
+4. Tambahkan direktori `bin` Flutter ke `PATH`.
 
-Arti pemeriksaan:
+   Contoh apabila Flutter diekstrak ke `~/flutter` pada Linux:
 
-- `git --version`: memastikan Git tersedia.
-- `flutter --version`: menampilkan versi Flutter yang aktif.
-- `dart --version`: memastikan Dart yang disertakan Flutter dapat dijalankan.
-- `java -version`: menampilkan versi Java yang tersedia.
-- `flutter doctor -v`: memeriksa Flutter, Android toolchain, perangkat, dan komponen pendukung. Baca setiap bagian yang bertanda error atau warning; jangan menganggap lingkungan siap hanya karena perintah Flutter dapat dijalankan.
+   ```bash
+   export PATH="$HOME/flutter/bin:$PATH"
+   ```
 
-Jika `flutter` atau `dart` menampilkan pesan seperti command not found / not recognized, biasanya folder `bin` Flutter belum masuk ke `PATH` atau terminal belum dibuka ulang.
+   Simpan konfigurasi tersebut pada file konfigurasi shell, misalnya `~/.bashrc` untuk Bash.
 
-### Instalasi Android SDK tanpa Android Studio
+   Pada Windows, tambahkan direktori `bin` Flutter melalui Environment Variables.
 
-Android Studio tidak diperlukan untuk build Android. Gunakan Android SDK Command-line Tools.
+5. Buka kembali terminal, kemudian jalankan pemeriksaan:
 
-1. Unduh Android SDK Command-line Tools dari [dokumentasi resmi Android](https://developer.android.com/tools).
+   ```bash
+   git --version
+   flutter --version
+   dart --version
+   java -version
+   flutter doctor -v
+   ```
+
+Keterangan:
+
+- `git --version` memeriksa instalasi Git.
+- `flutter --version` menampilkan versi Flutter yang digunakan.
+- `dart --version` memeriksa Dart SDK.
+- `java -version` menampilkan versi Java.
+- `flutter doctor -v` memeriksa kesiapan Flutter dan perangkat pengembangan Android.
+
+Perhatikan setiap bagian yang menampilkan error atau warning. Pastikan komponen yang dibutuhkan sudah tersedia sebelum menjalankan build Android.
+
+Android Studio tidak wajib untuk mengedit atau menjalankan perintah Flutter, tetapi Android SDK tetap diperlukan untuk membangun aplikasi Android.
+
+### Instalasi Android SDK Tanpa Android Studio
+
+Android SDK dapat dipasang dan dikelola melalui Android SDK Command-line Tools.
+
+1. Unduh Android SDK Command-line Tools melalui dokumentasi resmi:
+
+   https://developer.android.com/tools
+
 2. Buat direktori SDK:
 
-```bash
-mkdir -p "$HOME/Android/Sdk/cmdline-tools"
-```
+   ```bash
+   mkdir -p "$HOME/Android/Sdk/cmdline-tools"
+   ```
 
-3. Ekstrak archive yang diunduh.
-4. Tempatkan isi archive ke direktori berikut sehingga `sdkmanager` berada pada lokasi yang ditunjukkan:
+3. Ekstrak archive yang telah diunduh.
 
-```text
-$HOME/Android/Sdk/cmdline-tools/latest/bin/sdkmanager
-```
+4. Tempatkan file hasil ekstraksi ke direktori:
 
-5. Atur variabel lingkungan dan `PATH`. Sesuaikan `$HOME/flutter` jika Flutter berada di lokasi lain:
+   ```text
+   $HOME/Android/Sdk/cmdline-tools/latest/bin/sdkmanager
+   ```
 
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="$HOME/flutter/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-```
+5. Atur variabel lingkungan dan `PATH`:
 
-Simpan export tersebut pada konfigurasi shell yang sesuai jika ingin berlaku pada terminal berikutnya. `ANDROID_HOME` dan `ANDROID_SDK_ROOT` harus menunjuk ke SDK yang sama.
+   ```bash
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
-6. Instal komponen yang digunakan oleh lingkungan yang diperiksa:
+   export PATH="$HOME/flutter/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+   ```
 
-```bash
-sdkmanager \
-   "platform-tools" \
-   "platforms;android-36" \
-   "build-tools;36.0.0" \
-   "ndk;28.2.13676358"
-```
+   Simpan konfigurasi tersebut pada file konfigurasi shell agar tetap tersedia pada terminal berikutnya.
+
+   `ANDROID_HOME` dan `ANDROID_SDK_ROOT` harus menunjuk ke direktori SDK yang sama.
+
+6. Instal komponen Android SDK:
+
+   ```bash
+   sdkmanager \
+     "platform-tools" \
+     "platforms;android-36" \
+     "build-tools;36.0.0" \
+     "ndk;28.2.13676358"
+   ```
 
 7. Terima lisensi Android SDK:
 
-```bash
-sdkmanager --licenses
-flutter doctor --android-licenses
-```
+   ```bash
+   sdkmanager --licenses
+   flutter doctor --android-licenses
+   ```
 
-8. Verifikasi toolchain:
+8. Periksa kembali kesiapan Android SDK:
 
-```bash
-flutter doctor -v
-flutter devices
-```
+   ```bash
+   flutter doctor -v
+   flutter devices
+   ```
 
-Jika terdapat lebih dari satu instalasi ADB, periksa sebelum mengubah atau menghapus apa pun:
+#### Memeriksa Instalasi ADB
+
+Apabila terdapat lebih dari satu instalasi Android Debug Bridge (ADB), periksa terlebih dahulu:
 
 ```bash
 type -a adb
@@ -314,23 +404,27 @@ adb version
 flutter devices
 ```
 
-Letakkan `$ANDROID_HOME/platform-tools` lebih awal pada `PATH` agar ADB dari SDK yang dipilih menjadi prioritas. Jangan menghapus system SDK secara sembarangan.
+Pastikan direktori `$ANDROID_HOME/platform-tools` berada lebih awal pada `PATH` agar ADB dari Android SDK yang digunakan menjadi prioritas.
 
-## Penyiapan backend
+Jangan menghapus instalasi Android SDK lain tanpa memastikan bahwa instalasi tersebut tidak digunakan oleh aplikasi atau perangkat pengembangan lainnya.
 
-Bagian ini berdasarkan konfigurasi PowerGym API yang diperiksa. Perintah database hanya boleh dijalankan oleh pengembang terhadap database pengembangan yang benar. Tidak ada migration atau seeder yang dijalankan saat penyusunan README ini.
+## Penyiapan Backend
+
+PowerGym Mobile memerlukan PowerGym API untuk menjalankan sebagian besar fungsi operasional.
+
+Bagian ini menjelaskan penyiapan backend Laravel untuk lingkungan pengembangan lokal.
 
 ### Persyaratan PHP dan Composer
 
-`composer.json` backend mendeklarasikan:
+PowerGym API menggunakan teknologi berikut:
 
 - PHP `^8.3`.
 - Laravel Framework `^13.17`.
 - Laravel Sanctum `^4.3`.
-- PHPUnit `^12.5.12` sebagai dependensi pengembangan.
-- Konfigurasi database MySQL melalui Laravel.
+- PHPUnit `^12.5.12` sebagai dependency pengembangan.
+- Database MySQL/MariaDB.
 
-Dependensi yang tercatat dalam `composer.lock` memerlukan ekstensi PHP berikut:
+Dependensi yang digunakan backend memerlukan ekstensi PHP berikut:
 
 ```text
 ctype
@@ -356,7 +450,9 @@ zip
 zlib
 ```
 
-Daftar tersebut berasal dari graf dependensi Composer. Nama paket OS dapat berbeda menurut distribusi dan versi PHP. Gunakan pemeriksaan berikut sebagai sumber kebenaran lingkungan lokal:
+Nama paket sistem operasi dapat berbeda bergantung pada distribusi Linux dan versi PHP yang digunakan.
+
+Periksa lingkungan PHP dan Composer:
 
 ```bash
 php -v
@@ -365,20 +461,37 @@ composer --version
 composer check-platform-reqs
 ```
 
-Jangan menganggap `curl` atau `bcmath` sebagai persyaratan wajib dependensi Composer. Keduanya tidak terverifikasi sebagai persyaratan dalam graf dependensi yang diperiksa.
+Perintah `composer check-platform-reqs` digunakan untuk memastikan bahwa platform lokal memenuhi persyaratan dependency backend.
 
-### Instalasi dan konfigurasi API
+### Instalasi dan Konfigurasi API
 
-Gunakan jalur direktori backend yang eksplisit:
+Masuk ke direktori backend:
 
 ```bash
 cd ~/projects/powergym-api
+```
+
+Pasang dependency:
+
+```bash
 composer install
+```
+
+Buat file konfigurasi lingkungan:
+
+```bash
 cp .env.example .env
+```
+
+Generate application key:
+
+```bash
 php artisan key:generate
 ```
 
-Buat database pengembangan kosong menggunakan alat administrasi database, kemudian sesuaikan `.env`:
+Buat database pengembangan menggunakan perangkat administrasi database, kemudian sesuaikan konfigurasi `.env`.
+
+Contoh konfigurasi database:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -389,140 +502,201 @@ DB_USERNAME=your_local_database_user
 DB_PASSWORD=your_local_database_password
 ```
 
-`.env.example` juga berisi konfigurasi Sanctum stateful domain, sesi, queue, cache, dan path dokumen. Tinjau nilai tersebut untuk lingkungan lokal. Jangan menuliskan kredensial, token, atau kunci privat ke README atau Git.
+File `.env.example` juga menyediakan konfigurasi Sanctum stateful domain, session, queue, cache, dan penyimpanan dokumen.
 
-### Migrasi database
+Sesuaikan seluruh nilai tersebut dengan lingkungan lokal.
 
-Pastikan database aktif yang akan digunakan sudah benar sebelum menjalankan perintah skema. Untuk database pengembangan kosong, jalankan migration sesuai prosedur backend:
+Jangan menyimpan kredensial database, token, application key, atau informasi rahasia lainnya ke README maupun repositori Git.
+
+### Migrasi Database
+
+Pastikan database pengembangan sudah dibuat dan konfigurasi `.env` menunjuk ke database yang benar.
+
+Untuk database pengembangan kosong, jalankan:
 
 ```bash
 cd ~/projects/powergym-api
+
 php artisan migrate
 ```
 
-Perintah tersebut hanya boleh dijalankan terhadap database pengembangan yang memang dituju. Jangan menjalankan `migrate:fresh`, `migrate:refresh`, `db:wipe`, atau perintah destruktif lain terhadap database yang tidak dikenal atau database operasional. README ini tidak menjalankan dan tidak memberikan authorization untuk perintah destruktif tersebut.
+Perintah tersebut menjalankan migration untuk membentuk struktur database sesuai definisi backend.
 
-### Role dan seeder aplikasi
+**Perhatian:** jangan menjalankan `migrate:fresh`, `migrate:refresh`, `db:wipe`, atau perintah destruktif lainnya terhadap database yang belum diketahui atau database operasional.
 
-`DatabaseSeeder` memanggil seeder dalam urutan berikut:
+Gunakan perintah migrasi sesuai prosedur pengembangan backend dan pastikan target database sudah benar.
 
-1. `RoleSeeder` — membuat peran `Owner`, `Admin`, dan `Kasir` dengan ID masing-masing 1, 2, dan 3.
-2. `UserSeeder` — membuat akun pengembangan dan bergantung pada peran yang sudah tersedia.
+### Role dan Seeder Aplikasi
+
+PowerGym API menyediakan `DatabaseSeeder` yang menjalankan beberapa seeder utama.
+
+Urutan seeder yang digunakan:
+
+1. `RoleSeeder` — membuat peran Owner, Admin, dan Kasir dengan ID masing-masing 1, 2, dan 3.
+2. `UserSeeder` — membuat akun pengembangan dan menggunakan role yang telah tersedia.
 3. `CategorySeeder`.
 4. `SupplierSeeder`.
 5. `ProductSeeder`.
 6. `MemberSeeder`.
 7. `MembershipPackageSeeder`.
 
-`MembershipFixtureSeeder` dan `PurchasingFixtureSeeder` tersedia di kode sumber backend, tetapi tidak dipanggil oleh `DatabaseSeeder`. Jangan menganggap fixture membership atau purchasing otomatis dibuat oleh proses seeding standar aplikasi.
+Terdapat juga `MembershipFixtureSeeder` dan `PurchasingFixtureSeeder` pada source code backend. Kedua fixture tersebut tidak dipanggil oleh `DatabaseSeeder`, sehingga tidak otomatis dijalankan ketika seeder standar aplikasi digunakan.
 
-Setelah migration berhasil dan database dipastikan merupakan database pengembangan yang benar, jalankan seeder standar aplikasi:
+Setelah migration berhasil dan database dipastikan merupakan database pengembangan yang benar, jalankan:
 
 ```bash
 cd ~/projects/powergym-api
+
 php artisan db:seed --class='Database\Seeders\DatabaseSeeder'
 ```
 
-### Akun pengembangan awal
+### Akun Pengembangan Awal
 
-`UserSeeder` membuat akun pengembangan untuk peran Owner, Admin, dan Kasir, termasuk username `owner`, `admin1`, dan `kasir1`, serta beberapa akun pengembangan tambahan yang didefinisikan di kode sumber backend.
+`UserSeeder` membuat beberapa akun pengembangan untuk peran Owner, Admin, dan Kasir.
 
-Kredensial yang dibuat oleh `UserSeeder` hanya untuk pengembangan lokal. Jangan menyalin atau menggunakan kredensial pengembangan tersebut pada produksi, lingkungan bersama, atau deployment publik. Untuk alasan keamanan, README ini tidak mempublikasikan kata sandi yang ditulis langsung di dalam seeder. Developer harus memeriksa kode sumber backend atau prosedur kredensial internal yang disetujui untuk mendapatkan akses lokal.
+Username yang tersedia antara lain:
 
-Penting: `.env.example` memiliki variabel `SEED_OWNER_PASSWORD`, `SEED_ADMIN_PASSWORD`, dan `SEED_KASIR_PASSWORD`, tetapi `UserSeeder` saat ini tidak membaca variabel tersebut. Mengubah variabel tersebut tidak mengubah kata sandi yang ditanamkan oleh implementasi `UserSeeder` saat ini. Jangan mendokumentasikan variabel tersebut seolah-olah dapat mengonfigurasi kata sandi tanpa perubahan kode sumber backend.
+- `owner`
+- `admin1`
+- `kasir1`
 
-Setelah seeder selesai dijalankan, gunakan salah satu akun pengembangan yang dibuat untuk menguji login. Jika login gagal, periksa database yang digunakan, hasil seeding, username, kata sandi internal untuk pengembangan, dan rute API sebelum mengubah kode sumber.
+Terdapat pula beberapa akun pengembangan tambahan yang didefinisikan di dalam source code backend.
+
+Kredensial tersebut hanya digunakan untuk pengembangan lokal. Jangan menggunakan kredensial pengembangan pada lingkungan produksi, lingkungan bersama, atau deployment publik.
+
+Untuk alasan keamanan, README ini tidak mencantumkan kata sandi yang ditulis langsung di dalam seeder. Developer dapat memeriksa source code backend atau mengikuti prosedur kredensial internal yang telah disetujui untuk mendapatkan akses lokal.
+
+**Catatan konfigurasi password:**
+
+`.env.example` memiliki variabel berikut:
+
+```dotenv
+SEED_OWNER_PASSWORD=
+SEED_ADMIN_PASSWORD=
+SEED_KASIR_PASSWORD=
+```
+
+Namun, implementasi `UserSeeder` saat ini tidak membaca ketiga variabel tersebut. Mengubah nilainya tidak akan mengubah kata sandi yang digunakan oleh implementasi seeder saat ini.
+
+Setelah seeder selesai dijalankan, gunakan akun pengembangan yang tersedia untuk menguji autentikasi aplikasi.
+
+Apabila login gagal, periksa database yang digunakan, hasil seeding, username, kata sandi pengembangan, dan konfigurasi rute API.
 
 ### Menjalankan Laravel API
 
-Untuk pengembangan lokal, jalankan server Laravel dengan binding yang dapat menerima koneksi dari emulator atau perangkat fisik melalui jaringan:
+Jalankan server Laravel menggunakan binding yang dapat menerima koneksi dari emulator atau perangkat Android melalui jaringan:
 
 ```bash
 cd ~/projects/powergym-api
+
 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-`0.0.0.0` digunakan agar server Laravel dapat menerima koneksi melalui antarmuka jaringan komputer host. Perintah ini hanya untuk pengembangan lokal, bukan deployment produksi. Lingkungan produksi memerlukan server web atau reverse proxy, HTTPS, dan konfigurasi deployment yang sesuai.
+Binding `0.0.0.0` memungkinkan server menerima koneksi melalui antarmuka jaringan komputer host.
 
-Alamat dasar API yang digunakan oleh aplikasi Mobile secara bawaan adalah:
+Konfigurasi ini digunakan untuk pengembangan lokal dan bukan untuk deployment produksi.
+
+Lingkungan produksi memerlukan web server atau reverse proxy, HTTPS, serta konfigurasi deployment yang sesuai.
+
+Alamat dasar API secara bawaan:
 
 ```text
 http://localhost:8000/api/v1
 ```
 
-Jika host atau port backend berbeda, gunakan nilai aktual tersebut pada `API_BASE_URL`.
+Jika backend menggunakan host atau port berbeda, sesuaikan nilai `API_BASE_URL` pada aplikasi Mobile.
 
-### Memeriksa rute dan konektivitas API
+### Memeriksa Rute dan Konektivitas API
 
-Lihat rute API yang tersedia dari direktori backend:
+Untuk melihat daftar rute API yang tersedia:
 
 ```bash
 cd ~/projects/powergym-api
+
 php artisan route:list --path=api/v1
 ```
 
-Backend mendefinisikan endpoint publik berikut yang relevan untuk pemeriksaan awal:
+Endpoint publik yang dapat digunakan untuk pemeriksaan awal:
 
 ```text
-GET /api/v1/health
+GET  /api/v1/health
 POST /api/v1/auth/login
 ```
 
-`GET /api/v1/health` adalah endpoint health yang tersedia dalam kode sumber backend dan tidak memerlukan autentikasi. Endpoint ini dapat digunakan untuk memeriksa keterjangkauan API, tetapi aksesibilitas endpoint tidak sama dengan respons saat dijalankan yang berhasil diverifikasi.
+Endpoint `GET /api/v1/health` tidak memerlukan autentikasi dan dapat digunakan untuk memeriksa keterjangkauan API.
 
-Untuk menguji dari komputer host Linux, jalankan perintah berikut pada terminal host setelah server Laravel aktif:
+Untuk menguji dari komputer host Linux, jalankan ketika server Laravel aktif:
 
 ```bash
 curl http://127.0.0.1:8000/api/v1/health
 ```
 
-Untuk Android Emulator, `10.0.2.2` adalah pemetaan host khusus milik Android Emulator menuju komputer host. URL ini digunakan oleh aplikasi Flutter yang berjalan di dalam emulator; jangan menjalankan perintah `curl http://10.0.2.2:8000/api/v1/health` dari terminal Linux host sebagai pengganti pengujian emulator.
+#### Menggunakan Android Emulator
 
-Jalankan aplikasi Mobile pada emulator dengan konfigurasi berikut:
+Android Emulator menyediakan alamat khusus `10.0.2.2` untuk mengakses loopback komputer host.
+
+Jalankan aplikasi menggunakan:
 
 ```bash
 flutter run \
   --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
-Untuk perangkat Android fisik, gunakan alamat IP LAN komputer host:
+Alamat `10.0.2.2` digunakan oleh aplikasi yang berjalan di dalam Android Emulator. Alamat tersebut bukan pengganti `127.0.0.1` ketika menguji API dari terminal Linux host.
+
+#### Menggunakan Perangkat Android Fisik
+
+Untuk perangkat Android fisik, gunakan alamat IP LAN komputer yang menjalankan backend.
+
+Format URL:
 
 ```text
 http://YOUR_COMPUTER_LAN_IP:8000/api/v1/health
 ```
 
-Aplikasi Flutter pada perangkat fisik harus dijalankan dengan:
+Jalankan aplikasi:
 
 ```bash
 flutter run \
   --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000/api/v1
 ```
 
-Ganti placeholder dengan alamat IP komputer yang dapat dijangkau perangkat. Komputer dan perangkat harus memiliki konektivitas jaringan, server Laravel harus berjalan dengan binding yang sesuai, dan firewall harus mengizinkan port backend.
+Ganti `YOUR_COMPUTER_LAN_IP` dengan alamat IP komputer yang dapat dijangkau perangkat Android.
 
-README ini memverifikasi keberadaan rute dari kode sumber backend, tetapi tidak mengklaim respons saat dijalankan berhasil kecuali developer benar-benar menjalankan server dan pengujian pada lingkungan target.
+Pastikan:
 
-## Penyiapan aplikasi Mobile
+- Komputer dan perangkat Android memiliki konektivitas jaringan.
+- Server Laravel berjalan dengan binding yang sesuai.
+- Firewall mengizinkan koneksi ke port backend.
+- Perangkat Android dapat menjangkau alamat IP komputer.
 
-Mulai dari terminal yang berada di folder repository Mobile. Jika mengikuti contoh clone di atas pada Linux, jalankan:
+Keberadaan endpoint pada source code tidak otomatis menjamin server dapat diakses. Konektivitas tetap bergantung pada konfigurasi dan kondisi lingkungan pengembangan.
+
+## Penyiapan Aplikasi Mobile
+
+Setelah repository berhasil di-clone, masuk ke direktori PowerGym Mobile.
+
+Contoh pada Linux:
 
 ```bash
 cd ~/projects/powergym_mobile
 ```
 
-Jika menggunakan monorepo lokal, masuk ke folder Mobile di dalam monorepo:
+Jika menggunakan monorepo:
 
 ```bash
 cd ~/power-gym/frontend/mobile/powergym_mobile
 ```
 
-Di Windows PowerShell, jika repository di-clone ke folder `projects`:
+Contoh pada Windows PowerShell:
 
 ```powershell
 Set-Location "$HOME\projects\powergym_mobile"
 ```
 
-Pastikan kamu berada di direktori yang benar:
+Pastikan terminal berada pada direktori yang berisi `pubspec.yaml`.
+
+Linux:
 
 ```bash
 pwd
@@ -530,49 +704,61 @@ ls
 test -f pubspec.yaml
 ```
 
-Pada Windows PowerShell, gunakan `Get-Location`, `Get-ChildItem`, dan `Test-Path pubspec.yaml` sebagai padanannya. Jika pemeriksaan `pubspec.yaml` menghasilkan `true` (PowerShell) atau perintah `test -f` berhasil (Linux), kamu sudah berada di direktori proyek Flutter yang benar.
+Windows PowerShell:
 
-### Memasang dependency untuk pertama kali
+```powershell
+Get-Location
+Get-ChildItem
+Test-Path pubspec.yaml
+```
 
-Jalankan:
+### Memasang Dependency
+
+Setelah mendapatkan source code, jalankan:
 
 ```bash
 flutter pub get
 ```
 
-Perintah ini membaca daftar package yang sudah ditulis di `pubspec.yaml`, menghitung versi yang saling kompatibel, lalu mengunduh package yang diperlukan. Perintah ini **tidak menambahkan package baru** ke daftar dependency proyek.
+Perintah tersebut mengambil package yang sudah dideklarasikan di `pubspec.yaml` dan menyelesaikan dependency berdasarkan batas versi yang ditentukan.
 
-Jalankan `flutter pub get` ketika:
+`flutter pub get` tidak menambahkan package baru ke daftar dependency proyek.
+
+Jalankan perintah ini ketika:
 
 - Baru selesai melakukan `git clone`.
 - Baru membuka proyek di komputer lain.
 - `pubspec.yaml` atau `pubspec.lock` berubah setelah mengambil pembaruan dari Git.
 - Flutter meminta dependency diselesaikan kembali.
 
-Tunggu sampai proses selesai. Jika berhasil, terminal akan menampilkan ringkasan dependency yang berhasil diselesaikan. Jangan lanjut ke `flutter run` jika proses ini berakhir dengan error.
+Pastikan proses selesai tanpa error sebelum melanjutkan ke tahap berikutnya.
 
-### Memahami perintah pengelolaan package Flutter
+### Memahami Perintah Pengelolaan Package Flutter
 
-Flutter menggunakan alat bernama Pub untuk mengelola package Dart dan Flutter. Ada beberapa perintah yang namanya mirip, tetapi kegunaannya berbeda.
+Flutter menggunakan Pub untuk mengelola package Dart dan Flutter.
 
-| Perintah | Kegunaan | Kapan digunakan |
-| --- | --- | --- |
-| `flutter pub get` | Mengambil package yang sudah tercantum di `pubspec.yaml` dan menyelesaikan versinya | Setelah clone atau setelah konfigurasi dependency berubah |
-| `flutter pub add nama_package` | Menambahkan package baru ke `pubspec.yaml`, lalu menyelesaikan dependency | Ketika memang ingin memakai package baru |
-| `flutter pub upgrade` | Memperbarui dependency ke versi lebih baru yang masih diizinkan oleh batas versi di `pubspec.yaml` | Ketika pengembang sengaja ingin memperbarui dependency |
-| `flutter pub outdated` | Menampilkan dependency yang memiliki versi lebih baru dan membandingkan batas versi | Sebelum merencanakan pembaruan dependency |
+| Perintah | Kegunaan | Kapan Digunakan |
+|---|---|---|
+| `flutter pub get` | Mengambil package yang telah dideklarasikan | Setelah clone atau perubahan konfigurasi dependency |
+| `flutter pub add nama_package` | Menambahkan package baru ke `pubspec.yaml` | Ketika proyek membutuhkan dependency baru |
+| `flutter pub upgrade` | Memperbarui dependency sesuai batas versi yang diizinkan | Ketika developer ingin memperbarui dependency |
+| `flutter pub outdated` | Memeriksa ketersediaan versi dependency yang lebih baru | Sebelum merencanakan pembaruan dependency |
 
-**Contoh `flutter pub add`:** jika suatu saat fitur baru memang membutuhkan package `http`, jalankan perintah berikut dari folder proyek:
+Contoh penggunaan `flutter pub add`:
 
 ```bash
 flutter pub add http
 ```
 
-Perintah tersebut akan menambahkan `http` ke `pubspec.yaml` dan memperbarui `pubspec.lock`. Contoh ini hanya untuk menjelaskan cara kerja perintah; PowerGym Mobile tidak perlu menambahkan `http` hanya karena contoh ini, karena proyek sudah memiliki dependency komunikasi HTTP sendiri.
+Perintah tersebut akan menambahkan package `http` ke `pubspec.yaml` dan memperbarui `pubspec.lock`.
 
-**Jangan gunakan `flutter pub add` untuk memasang semua package satu per satu setelah clone.** Package yang dibutuhkan proyek sudah dicatat di `pubspec.yaml`; cukup jalankan `flutter pub get`.
+Contoh ini hanya menjelaskan penggunaan perintah. PowerGym Mobile sudah menggunakan Dio sebagai HTTP client sehingga tidak perlu menambahkan `http` hanya untuk menjalankan aplikasi.
 
-### Perintah pemeliharaan proyek
+**Setelah clone, cukup gunakan `flutter pub get`.** Tidak perlu memasang seluruh package satu per satu menggunakan `flutter pub add`.
+
+### Perintah Pemeliharaan Proyek
+
+Beberapa perintah yang dapat digunakan untuk memelihara proyek:
 
 ```bash
 flutter pub outdated
@@ -580,166 +766,280 @@ flutter analyze
 flutter test
 ```
 
-- `flutter pub outdated` hanya memeriksa status versi package; perintah ini tidak dengan sendirinya memperbarui package.
-- `flutter analyze` memeriksa masalah statis pada kode Dart.
+Keterangan:
+
+- `flutter pub outdated` menampilkan status dependency dan versi yang tersedia.
+- `flutter analyze` memeriksa masalah statis pada source code Dart.
 - `flutter test` menjalankan automated test yang tersedia.
 
-`flutter clean` menghapus hasil build dan cache tertentu agar build berikutnya dibuat ulang. Gunakan hanya ketika ada masalah build/cache yang memang perlu dibersihkan, bukan sebagai langkah wajib setiap kali membuka proyek:
+#### Membersihkan Hasil Build
+
+Jika mengalami masalah cache atau hasil build yang tidak konsisten, gunakan:
 
 ```bash
 flutter clean
 flutter pub get
 ```
 
-Perintah di atas tidak menghapus source code, tetapi build berikutnya dapat memerlukan waktu lebih lama karena artefak perlu dibuat ulang. Jangan menghapus `pubspec.lock` sebagai langkah troubleshooting rutin.
+`flutter clean` menghapus hasil build dan cache tertentu agar proses build berikutnya dibuat ulang.
 
-Pertahankan `pubspec.lock` di Git agar seluruh pengembang menggunakan versi dependency hasil resolusi yang konsisten.
+Perintah tersebut tidak menghapus source code, tetapi build selanjutnya mungkin membutuhkan waktu lebih lama.
+
+Jangan menghapus `pubspec.lock` sebagai langkah troubleshooting rutin.
+
+Pertahankan `pubspec.lock` di Git untuk menjaga konsistensi versi dependency antarlingkungan pengembangan.
 
 ### Konfigurasi Firebase
 
-Repositori berisi:
+Repositori PowerGym Mobile menyediakan konfigurasi Firebase berikut:
 
-- `firebase.json`.
-- `lib/firebase_options.dart`.
-- `android/app/google-services.json`.
-- Konfigurasi Google Services Gradle plugin.
+- `firebase.json`
+- `lib/firebase_options.dart`
+- `android/app/google-services.json`
+- Konfigurasi Google Services Gradle Plugin.
 
-File tersebut mengarah ke proyek Firebase PowerGym yang telah dikonfigurasi. Jika menggunakan proyek Firebase lain, buat ulang konfigurasi Flutter dan Android menggunakan prosedur resmi FlutterFire, lalu daftarkan ID aplikasi Android `com.powergym.mobile` yang benar. Jangan menyalin kunci privat, token, atau informasi rahasia ke dalam README. Pengiriman FCM belum diverifikasi secara menyeluruh.
+File tersebut digunakan untuk menghubungkan aplikasi dengan proyek Firebase PowerGym.
+
+Jika menggunakan proyek Firebase lain, buat ulang konfigurasi Flutter dan Android melalui prosedur resmi FlutterFire.
+
+Pastikan Android application ID yang didaftarkan adalah:
+
+```text
+com.powergym.mobile
+```
+
+Jangan memasukkan token, private key, atau informasi rahasia ke dalam dokumentasi dan repositori Git.
+
+Pengiriman notifikasi FCM memerlukan konfigurasi Firebase dan backend yang sesuai. Pastikan kedua komponen tersebut tersedia sebelum menggunakan fitur notifikasi.
 
 ## Konfigurasi API
 
-Dart define yang dibaca aplikasi adalah:
+PowerGym Mobile menggunakan Dart define berikut untuk menentukan alamat backend:
 
 ```text
 API_BASE_URL
 ```
 
-`API_URL` tidak dibaca oleh aplikasi. Nilai bawaan yang ditetapkan dalam kode sumber adalah:
+Aplikasi tidak membaca variabel `API_URL`.
+
+Alamat bawaan yang ditentukan dalam source code:
 
 ```text
 http://localhost:8000/api/v1
 ```
 
-Semua URL API harus menyertakan akhiran `/api/v1`.
+Pastikan alamat API selalu menyertakan akhiran `/api/v1`.
 
 ### Android Emulator
+
+Gunakan alamat khusus Android Emulator untuk mengakses komputer host:
 
 ```bash
 flutter run \
   --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
-`10.0.2.2` secara umum memetakan Android Emulator ke loopback komputer host. URL ini adalah konfigurasi aplikasi yang berjalan di emulator, bukan URL yang diuji menggunakan terminal Linux host.
+`10.0.2.2` memetakan koneksi dari Android Emulator menuju loopback komputer host.
 
-### Perangkat Android fisik
+### Perangkat Android Fisik
+
+Gunakan alamat IP LAN komputer yang menjalankan backend:
 
 ```bash
 flutter run \
   --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000/api/v1
 ```
 
-`localhost` pada perangkat fisik menunjuk ke perangkat itu sendiri, bukan komputer developer. Ganti placeholder dengan alamat IP LAN komputer host yang menjalankan API.
+`localhost` pada perangkat fisik menunjuk ke perangkat itu sendiri, bukan komputer developer.
 
-### Keterbatasan HTTP cleartext
+Ganti placeholder dengan alamat IP LAN komputer yang dapat dijangkau perangkat.
 
-Kode sumber Android saat ini tidak secara eksplisit mengatur `android:usesCleartextTraffic="true"` atau `networkSecurityConfig`. Akses HTTP LAN pada APK rilis belum diverifikasi melalui pengujian saat dijalankan. Jangan menganggap perintah berikut sudah cukup untuk perangkat rilis:
+### Keterbatasan HTTP Cleartext
 
-```bash
-flutter build apk --release \
-  --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000/api/v1
+Konfigurasi Android saat ini tidak secara eksplisit mengatur:
+
+```xml
+android:usesCleartextTraffic="true"
 ```
 
-Gunakan HTTPS untuk produksi. Jika lingkungan pengembangan memerlukan HTTP, kebijakan cleartext Android mungkin memerlukan konfigurasi manifest atau keamanan jaringan yang dibatasi khusus untuk pengembangan. Perubahan implementasi tersebut tidak dilakukan dalam tugas dokumentasi ini. Jangan mengaktifkan cleartext secara global untuk produksi.
+atau `networkSecurityConfig`.
+
+Karena itu, koneksi HTTP LAN pada APK release dapat dipengaruhi kebijakan keamanan jaringan Android.
+
+Untuk produksi, gunakan HTTPS.
+
+Jika lingkungan pengembangan memerlukan HTTP, konfigurasi manifest atau Network Security Configuration mungkin diperlukan dengan pembatasan khusus untuk pengembangan.
+
+Jangan mengaktifkan cleartext traffic secara global untuk aplikasi produksi.
+
+Perubahan konfigurasi keamanan jaringan tersebut harus dilakukan secara terpisah dari proses penyiapan aplikasi.
 
 ## Firebase, NFC, RFID, dan Bluetooth
 
 ### NFC dan RFID
 
-`flutter_nfc_kit` 3.7.0 digunakan oleh `lib/core/nfc/nfc_reader.dart` untuk memeriksa ketersediaan NFC, melakukan polling tag, membaca `tag.id`, menormalisasi UID menggunakan `normalizeRfidUid`, dan mengirim UID ke alur kerja RFID/check-in.
+PowerGym Mobile menggunakan `flutter_nfc_kit` versi 3.7.0 untuk menangani pembacaan NFC.
 
-Kode sumber tidak membaca payload NDEF dan tidak mendefinisikan filter teknologi yang membuktikan dukungan terhadap chip atau standar kartu tertentu. Jangan menyatakan semua kartu RFID kompatibel. RFID adalah keluarga sistem identifikasi radio yang lebih luas; pembaca NFC pada aplikasi ini memanfaatkan perangkat keras NFC jarak dekat untuk alur kerja RFID yang relevan.
+Implementasinya berada pada:
 
-Manifest berisi:
+```text
+lib/core/nfc/nfc_reader.dart
+```
+
+Layanan tersebut menangani:
+
+- Pemeriksaan ketersediaan perangkat NFC.
+- Polling tag NFC.
+- Pembacaan `tag.id`.
+- Normalisasi UID menggunakan `normalizeRfidUid`.
+- Pengiriman UID ke alur kerja RFID dan check-in member.
+
+Implementasi saat ini membaca UID tag dan tidak membaca payload NDEF. Kode sumber juga tidak mendefinisikan filter teknologi yang menjamin dukungan untuk seluruh jenis chip atau standar kartu.
+
+RFID merupakan keluarga teknologi identifikasi radio yang lebih luas, sedangkan aplikasi menggunakan perangkat keras NFC pada smartphone untuk alur kerja RFID yang kompatibel.
+
+Manifest Android mendeklarasikan:
 
 ```xml
 <uses-permission android:name="android.permission.NFC" />
-<uses-feature android:name="android.hardware.nfc" android:required="false" />
+
+<uses-feature
+    android:name="android.hardware.nfc"
+    android:required="false" />
 ```
 
-NFC tidak wajib untuk menginstal aplikasi. NFC diperlukan untuk alur kerja seperti registrasi kartu dan check-in member menggunakan RFID. Perangkat harus memiliki perangkat keras NFC dan NFC harus diaktifkan. Kompatibilitas kartu/chip yang spesifik memerlukan pengujian perangkat keras.
+NFC tidak wajib untuk menginstal atau menjalankan aplikasi secara umum.
 
-### Printer termal Bluetooth
+Namun, perangkat harus memiliki perangkat keras NFC dan NFC harus diaktifkan untuk menggunakan fitur registrasi kartu serta check-in member berbasis RFID.
 
-Bluetooth bersifat opsional untuk aplikasi secara keseluruhan dan hanya diperlukan ketika operator menggunakan alur kerja printer termal. Manifest mendeklarasikan:
+Kompatibilitas kartu dan chip tertentu perlu diperiksa menggunakan perangkat fisik.
+
+### Printer Termal Bluetooth
+
+PowerGym Mobile menyediakan pencetakan termal melalui Bluetooth.
+
+Fitur ini menggunakan package:
+
+```text
+flutter_esc_pos_bluetooth_universal
+```
+
+Bluetooth bersifat opsional dan hanya diperlukan ketika operator menggunakan printer termal.
+
+Manifest Android mendeklarasikan izin:
 
 ```xml
-<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+<uses-permission
+    android:name="android.permission.BLUETOOTH_SCAN"
+    android:usesPermissionFlags="neverForLocation" />
+
+<uses-permission
+    android:name="android.permission.BLUETOOTH_CONNECT" />
 ```
 
-Proses pairing, izin aplikasi, ketersediaan printer, dan kompatibilitas protokol printer harus diuji dengan printer yang akan digunakan.
+Untuk menggunakan printer, pastikan:
+
+- Bluetooth perangkat aktif.
+- Printer sudah dipasangkan melalui pengaturan Android apabila diperlukan.
+- Izin Bluetooth telah diberikan.
+- Printer mendukung protokol pencetakan yang digunakan aplikasi.
+
+Kompatibilitas tetap bergantung pada model printer dan implementasi Bluetooth yang digunakan.
 
 ### Firebase Cloud Messaging
 
-Setelah autentikasi, aplikasi menginisialisasi Firebase Messaging, meminta izin notifikasi, mendaftarkan token perangkat ke API, dan menangani navigasi ketika notifikasi dibuka. Pengiriman notifikasi push secara menyeluruh memerlukan proyek Firebase yang aktif, konfigurasi backend, dan pengujian pada perangkat target. README ini tidak menyatakan bahwa pengujian tersebut telah berhasil.
+PowerGym Mobile menggunakan Firebase Cloud Messaging (FCM) untuk mendukung notifikasi push.
 
-## Persyaratan perangkat Android
+Setelah autentikasi, aplikasi:
 
-### Persyaratan minimum
+1. Menginisialisasi Firebase Messaging.
+2. Meminta izin notifikasi.
+3. Mendaftarkan token perangkat ke API.
+4. Menangani navigasi ketika notifikasi dibuka.
 
-| Komponen | Minimum |
-| --- | --- |
-| Sistem operasi Android | API 24 atau lebih baru (Android 7.0+) |
-| CPU | Android ABI yang didukung; ARM64 merupakan target praktis untuk smartphone modern |
+Pengiriman notifikasi memerlukan proyek Firebase aktif, konfigurasi backend, dan koneksi perangkat yang sesuai.
+
+## Persyaratan Perangkat Android
+
+### Persyaratan Minimum
+
+| Komponen | Persyaratan |
+|---|---|
+| Sistem operasi | Android API 24 atau lebih baru (Android 7.0+) |
+| CPU | Android ABI yang didukung |
 | Jaringan | Koneksi ke PowerGym API untuk fitur operasional |
-| NFC | Tidak diperlukan kecuali menggunakan alur kerja RFID |
-| Bluetooth | Tidak diperlukan kecuali menggunakan printer termal Bluetooth |
+| NFC | Opsional, diperlukan untuk alur RFID |
+| Bluetooth | Opsional, diperlukan untuk pencetakan termal |
 
-### Rekomendasi perangkat
+### Rekomendasi Perangkat
 
 | Komponen | Rekomendasi |
-| --- | --- |
-| Sistem operasi Android | Versi Android modern yang didukung produsen perangkat |
-| CPU | Perangkat ARM64 |
+|---|---|
+| Sistem operasi | Versi Android modern yang didukung produsen |
+| CPU | ARM64 |
 | Jaringan | Wi-Fi atau data seluler yang stabil |
-| RAM | Memadai untuk aplikasi operasional Flutter modern; angka minimum belum diuji |
-| Penyimpanan | Ruang untuk instalasi, cache, dokumen yang dibuat, dan pembaruan; angka minimum belum diuji |
+| RAM | Memadai untuk menjalankan aplikasi Flutter modern |
+| Penyimpanan | Ruang untuk instalasi, cache, dokumen, dan pembaruan |
 
-Konfigurasi Android efektif menggunakan `minSdkVersion` 24 dan target SDK 36. Jangan mengarang angka minimum RAM atau penyimpanan.
+Konfigurasi Android proyek menggunakan `minSdkVersion` 24 dan target SDK 36.
+
+Angka minimum RAM dan penyimpanan perangkat belum ditetapkan. Kebutuhan aktual dapat berbeda bergantung pada perangkat dan penggunaan aplikasi.
 
 ### Persyaratan NFC
 
-Untuk operator RFID/check-in, perangkat harus memiliki perangkat keras NFC, NFC harus aktif, dan kartu harus kompatibel dengan pembaca NFC pada ponsel serta format UID backend. NFC tidak wajib bagi pengguna yang tidak menggunakan alur kerja tersebut.
+Untuk menggunakan fitur RFID dan check-in berbasis NFC, perangkat harus:
+
+- Memiliki perangkat keras NFC.
+- Mengaktifkan NFC melalui pengaturan Android.
+- Mendukung kartu atau chip yang kompatibel dengan implementasi pembaca aplikasi.
+
+NFC tidak diwajibkan untuk operator yang tidak menggunakan alur kerja tersebut.
 
 ### Redmi 13C
 
-Spesifikasi resmi Xiaomi menyatakan bahwa ketersediaan NFC dapat berbeda menurut pasar. Jangan menganggap semua Redmi 13C memiliki NFC. Cari **NFC** pada Pengaturan Android, pastikan menu tersebut tersedia, aktifkan NFC, lalu uji alur kerja RFID.
+Ketersediaan NFC pada Xiaomi Redmi 13C dapat berbeda menurut pasar dan varian perangkat.
 
-Spesifikasi resmi: <https://www.mi.com/global/product/redmi-13c/specs/>
+Jangan menganggap seluruh Redmi 13C memiliki NFC.
 
-## Menghubungkan perangkat Android
+Untuk memastikan ketersediaannya:
 
-Untuk perangkat fisik:
+1. Buka Pengaturan Android.
+2. Cari menu NFC.
+3. Pastikan menu tersedia.
+4. Aktifkan NFC jika tersedia.
+5. Uji pembacaan kartu melalui aplikasi.
+
+Spesifikasi resmi:
+
+https://www.mi.com/global/product/redmi-13c/specs/
+
+## Menghubungkan Perangkat Android
+
+Untuk menggunakan smartphone fisik sebagai perangkat pengembangan:
 
 1. Aktifkan Developer Options.
-2. Aktifkan USB debugging.
-3. Hubungkan perangkat melalui USB.
-4. Terima permintaan otorisasi pada perangkat.
+2. Aktifkan USB Debugging.
+3. Hubungkan smartphone ke komputer menggunakan kabel USB.
+4. Terima permintaan otorisasi USB Debugging pada perangkat.
 
-Verifikasi perangkat:
+Periksa perangkat menggunakan:
 
 ```bash
 adb devices
 flutter devices
 ```
 
-Gunakan `10.0.2.2` untuk pemetaan host pada Android Emulator standar, dan gunakan alamat IP LAN komputer yang dapat dijangkau untuk perangkat fisik.
+`adb devices` menampilkan perangkat Android yang dikenali Android Debug Bridge.
 
-## Menjalankan aplikasi
+`flutter devices` menampilkan perangkat yang dapat digunakan oleh Flutter.
 
-Jalankan backend terlebih dahulu. Pastikan API dapat diakses menggunakan alamat yang akan dipakai aplikasi.
+Untuk Android Emulator, jalankan emulator terlebih dahulu sebelum menjalankan aplikasi.
 
-### Memeriksa dan memilih perangkat
+## Menjalankan Aplikasi
+
+Pastikan PowerGym API sudah berjalan dan dapat dijangkau oleh perangkat Android.
+
+### Memeriksa dan Memilih Perangkat
 
 Jalankan dari direktori Mobile:
 
@@ -748,229 +1048,445 @@ flutter devices
 adb devices
 ```
 
-`flutter devices` menampilkan target yang dikenali Flutter. `adb devices` menampilkan perangkat Android yang dikenali Android Debug Bridge. Jika menggunakan emulator, jalankan emulator terlebih dahulu. Jika menggunakan ponsel, aktifkan USB debugging dan setujui dialog otorisasi pada ponsel.
+Jika hanya terdapat satu perangkat yang terhubung, Flutter biasanya dapat memilihnya secara otomatis.
 
-Untuk melihat opsi target yang dapat dipakai, jalankan `flutter devices`. Jika hanya ada satu perangkat yang terhubung, Flutter biasanya dapat memilihnya secara otomatis. Jika ada beberapa perangkat, gunakan `-d <device_id>` sesuai ID yang ditampilkan oleh `flutter devices`.
+Jika terdapat beberapa perangkat, gunakan parameter `-d` dengan ID perangkat yang ditampilkan oleh `flutter devices`.
+
+Contoh:
+
+```bash
+flutter run -d DEVICE_ID
+```
+
+Ganti `DEVICE_ID` dengan ID perangkat yang tersedia.
 
 ### Menjalankan pada Android Emulator
-
 
 ```bash
 flutter run \
   --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
-### Menjalankan pada perangkat Android fisik
+### Menjalankan pada Perangkat Android Fisik
 
 ```bash
 flutter run \
   --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000/api/v1
 ```
 
-Ganti `YOUR_COMPUTER_LAN_IP` dengan alamat IP LAN komputer yang menjalankan backend. Jangan mengetik placeholder tersebut apa adanya. Login dan fitur operasional tidak dapat digunakan sampai backend dapat dijangkau.
+Ganti `YOUR_COMPUTER_LAN_IP` dengan alamat IP LAN komputer yang menjalankan backend.
 
-### Menghentikan aplikasi
+Login dan fitur operasional membutuhkan koneksi ke PowerGym API.
 
-Ketika `flutter run` sedang berjalan di terminal, tekan `q` untuk menghentikan sesi Flutter (atau gunakan `Ctrl+C`). Untuk menjalankan ulang setelah mengubah source code, gunakan hot reload dengan menekan `r` selama sesi `flutter run` masih aktif.
+### Menghentikan Aplikasi
 
-## Hasil build Android
+Ketika `flutter run` sedang berjalan di terminal:
 
-### APK rilis untuk pengujian internal
+- Tekan `q` untuk menghentikan sesi Flutter.
+- Gunakan `Ctrl+C` untuk menghentikan proses.
+- Tekan `r` untuk menjalankan hot reload selama sesi Flutter masih aktif.
+
+Hot reload memungkinkan perubahan source code tertentu diterapkan tanpa harus menjalankan ulang seluruh aplikasi.
+
+## Hasil Build Android
+
+### Membuat APK Release
+
+Untuk menghasilkan APK release yang digunakan dalam pengujian internal:
 
 ```bash
 flutter build apk --release \
   --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000/api/v1
 ```
 
-Output Flutter yang diharapkan:
+File APK dihasilkan pada:
 
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
 
-URL tersebut merupakan contoh untuk jaringan LAN pengembangan. Konektivitas HTTP melalui LAN pada APK rilis belum diverifikasi melalui pengujian langsung. Konfigurasi Gradle saat ini menandatangani release menggunakan konfigurasi penandatanganan debug, sehingga artefak ini hanya untuk pengujian internal dan belum siap untuk produksi.
+Alamat API pada contoh tersebut merupakan alamat jaringan LAN pengembangan.
 
-Pasang APK pada perangkat yang terhubung:
+Koneksi HTTP LAN pada APK release memiliki keterbatasan konfigurasi cleartext yang dijelaskan pada bagian [Konfigurasi API](#konfigurasi-api).
+
+### Memasang APK ke Perangkat
+
+Hubungkan perangkat Android melalui USB, kemudian jalankan:
 
 ```bash
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-### Android App Bundle
+Parameter `-r` digunakan untuk memasang ulang aplikasi tanpa menghapus data aplikasi yang sudah ada apabila memungkinkan.
+
+### Membuat Android App Bundle
+
+Untuk menghasilkan Android App Bundle:
 
 ```bash
 flutter build appbundle --release \
   --dart-define=API_BASE_URL=https://api.example.com/api/v1
 ```
 
-Output Flutter yang diharapkan:
+Output yang dihasilkan:
 
 ```text
 build/app/outputs/bundle/release/app-release.aab
 ```
 
-`api.example.com` adalah placeholder, bukan host produksi yang telah diverifikasi. AAB belum siap untuk distribusi produksi selama penandatanganan debug masih digunakan.
+`api.example.com` hanya merupakan placeholder. Ganti dengan alamat backend HTTPS yang benar sebelum menggunakan konfigurasi untuk deployment.
 
-### Status penandatanganan rilis
+### Konfigurasi Penandatanganan Rilis
 
-Konfigurasi saat ini berisi:
+Konfigurasi Gradle saat ini menggunakan:
 
 ```kotlin
 signingConfig = signingConfigs.getByName("debug")
 ```
 
-Repositori belum memiliki `key.properties` untuk produksi, keystore produksi, atau konfigurasi penandatanganan rilis yang terpisah. Distribusi produksi di masa mendatang memerlukan keystore produksi, alias kunci, kata sandi keystore/kunci, konfigurasi penandatanganan rilis Gradle, pengelolaan informasi rahasia secara aman, prosedur pencadangan, dan Google Play App Signing jika menggunakan Google Play.
+Artinya, build release masih menggunakan konfigurasi penandatanganan debug.
 
-Jangan membuat keystore atau menambahkan kredensial penandatanganan dalam tugas dokumentasi ini. Jangan pernah melakukan commit keystore, kata sandi, token, atau informasi rahasia penandatanganan ke Git.
+Repositori belum menyediakan:
 
-## Pengujian dan kualitas kode
+- `key.properties` untuk produksi.
+- Keystore produksi.
+- Konfigurasi signing release terpisah.
+- Pengelolaan kredensial signing produksi.
 
-Jalankan dari direktori Mobile (contoh jika repository berada di `~/projects/powergym_mobile`):
+Untuk distribusi produksi, diperlukan konfigurasi penandatanganan release menggunakan keystore khusus produksi.
+
+Persiapan distribusi produksi mencakup:
+
+1. Membuat keystore produksi.
+2. Menentukan alias kunci.
+3. Mengatur password keystore dan password kunci.
+4. Mengonfigurasi Gradle untuk release signing.
+5. Menyimpan informasi rahasia secara aman.
+6. Menyiapkan prosedur pencadangan keystore.
+7. Menggunakan Google Play App Signing jika mendistribusikan aplikasi melalui Google Play.
+
+Jangan melakukan commit terhadap keystore, password, token, maupun informasi rahasia penandatanganan ke repositori Git.
+
+APK dan AAB yang dihasilkan menggunakan konfigurasi signing debug ditujukan untuk pengujian internal, bukan distribusi produksi.
+
+## Pengujian dan Kualitas Kode
+
+PowerGym Mobile menyediakan automated test untuk beberapa bagian aplikasi.
+
+Jalankan seluruh pemeriksaan dari direktori Mobile:
 
 ```bash
 cd ~/projects/powergym_mobile
+
 flutter pub get
 flutter analyze
 flutter test
 ```
 
-Pengujian yang tersedia di repositori:
+### Daftar Pengujian
 
-| Test | Cakupan |
-| --- | --- |
+| File Test | Cakupan |
+|---|---|
 | `test/auto_sizing_title_test.dart` | Penyesuaian ukuran widget pada layout sempit |
 | `test/dashboard_model_test.dart` | Penguraian model dashboard dan ketersediaan biaya pembelian |
 | `test/report_value_formatter_test.dart` | Pemformatan nilai laporan dan tanggal |
 
-Proyek belum menyediakan pengujian menyeluruh untuk komunikasi dengan API aktif, autentikasi terhadap backend yang telah di-deploy, seluruh alur CRUD pada perangkat, pemindaian perangkat keras NFC, RFID check-in, pengiriman FCM, pencetakan Bluetooth, atau penandatanganan produksi. Jangan melaporkan suatu pemeriksaan sebagai berhasil jika pemeriksaan tersebut belum dijalankan. Build yang berhasil tidak membuktikan API dapat dijangkau atau penandatanganan produksi valid.
+### Pemeriksaan Tambahan
 
-## Dukungan platform
+Selain automated test, beberapa bagian memerlukan pengujian melalui lingkungan yang sesuai:
 
-| Platform | Status repositori |
-| --- | --- |
+- Komunikasi dengan PowerGym API aktif.
+- Autentikasi terhadap backend yang telah dijalankan atau di-deploy.
+- Alur CRUD pada perangkat Android.
+- Pemindaian perangkat keras NFC.
+- Registrasi kartu RFID dan check-in member.
+- Pengiriman notifikasi FCM.
+- Pencetakan termal melalui Bluetooth.
+- Penandatanganan APK release untuk distribusi produksi.
+
+Build yang berhasil tidak otomatis membuktikan seluruh fitur berjalan dengan benar.
+
+Pengujian API, perangkat keras, layanan eksternal, dan konfigurasi distribusi perlu dilakukan sesuai kebutuhan penggunaannya.
+
+## Dukungan Platform
+
+Repositori PowerGym Mobile saat ini berfokus pada Android.
+
+| Platform | Status |
+|---|---|
 | Android | Target build tersedia |
-| Linux | direktori runner belum tersedia |
-| Windows | direktori runner belum tersedia |
-| macOS | direktori runner belum tersedia |
-| iOS | Belum disiapkan atau diverifikasi sebagai target build. |
+| Linux | Direktori runner belum tersedia |
+| Windows | Direktori runner belum tersedia |
+| macOS | Direktori runner belum tersedia |
+| iOS | Belum disiapkan sebagai target build |
 
-Dukungan platform pada Flutter SDK tidak otomatis membuat runner pada repositori ini. Tidak ada desktop runner yang ditambahkan dalam tugas dokumentasi ini.
+Dukungan platform pada Flutter SDK tidak otomatis menyediakan runner pada repositori.
 
-## Pemecahan masalah
+Pengembangan target platform lainnya memerlukan penyiapan direktori runner, konfigurasi native, dan penyesuaian dependency sesuai platform yang dituju.
 
-### `API_BASE_URL` tidak digunakan
+## Pemecahan Masalah
 
-Gunakan `API_BASE_URL`, bukan `API_URL`, dan berikan define tersebut pada perintah `flutter run` atau `flutter build` yang menjalankan atau membangun aplikasi.
+Bagian ini berisi beberapa masalah yang mungkin ditemui selama penyiapan dan penggunaan PowerGym Mobile.
 
-### API mengembalikan 404
+### `API_BASE_URL` Tidak Digunakan
 
-Pastikan URL menyertakan awalan versi berikut:
+Pastikan menggunakan:
+
+```text
+API_BASE_URL
+```
+
+Bukan:
+
+```text
+API_URL
+```
+
+Berikan Dart define tersebut ketika menjalankan atau membangun aplikasi:
+
+```bash
+flutter run \
+  --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
+
+### API Mengembalikan 404
+
+Pastikan URL API menggunakan prefix versi:
 
 ```text
 http://10.0.2.2:8000/api/v1
 ```
 
-### Endpoint health pada host tidak dapat diakses
+Periksa juga daftar rute backend:
 
-Pastikan server Laravel aktif, lalu dari terminal Linux host gunakan:
+```bash
+php artisan route:list --path=api/v1
+```
+
+### Endpoint Health Tidak Dapat Diakses
+
+Pastikan server Laravel berjalan.
+
+Dari terminal Linux host:
 
 ```bash
 curl http://127.0.0.1:8000/api/v1/health
 ```
 
-Untuk emulator, jangan menguji `10.0.2.2` dari terminal host. Gunakan URL tersebut sebagai `API_BASE_URL` aplikasi yang berjalan di emulator. Untuk perangkat fisik, gunakan alamat IP LAN komputer.
+Untuk Android Emulator, gunakan `10.0.2.2` pada konfigurasi aplikasi.
 
-### Perangkat fisik tidak dapat menjangkau API
+Untuk perangkat Android fisik, gunakan IP LAN komputer yang menjalankan backend.
 
-Jangan gunakan `localhost`. Gunakan alamat IP LAN komputer yang dapat dijangkau, pastikan server Laravel dijalankan dengan binding yang sesuai, pastikan kedua perangkat memiliki konektivitas, dan izinkan port API pada firewall.
+### Perangkat Fisik Tidak Dapat Menjangkau API
 
-### HTTP cleartext ditolak
+Jangan menggunakan `localhost` untuk menghubungkan perangkat fisik ke komputer developer.
 
-Kode sumber tidak memiliki konfigurasi cleartext/keamanan jaringan secara eksplisit, dan perilaku APK rilis belum diverifikasi melalui pengujian langsung. Utamakan HTTPS. Konfigurasi Android khusus pengembangan mungkin diperlukan; jangan menyalin konfigurasi cleartext yang belum terdokumentasi ke produksi.
+Gunakan IP LAN komputer dan pastikan:
 
-### NFC tidak tersedia
+- Server Laravel berjalan.
+- Binding server menggunakan alamat yang dapat diakses melalui jaringan.
+- Kedua perangkat memiliki konektivitas jaringan.
+- Firewall mengizinkan koneksi pada port backend.
+- URL API menggunakan alamat komputer yang benar.
 
-Pastikan perangkat memiliki perangkat keras NFC dan NFC diaktifkan. NFC opsional untuk instalasi, tetapi wajib untuk RFID/check-in. Keberadaan plugin saja tidak membuktikan kompatibilitas kartu.
+### HTTP Cleartext Ditolak
 
-### Printer Bluetooth tidak terhubung
+Android dapat membatasi koneksi HTTP berdasarkan kebijakan keamanan jaringan.
 
-Pastikan Bluetooth aktif, printer sudah dipasangkan, izin saat dijalankan diberikan, dan printer kompatibel. Bluetooth opsional untuk alur kerja selain pencetakan.
+Konfigurasi Android pada proyek saat ini belum secara eksplisit mengaktifkan cleartext traffic.
 
-### Android SDK tidak terdeteksi
+Utamakan HTTPS untuk lingkungan produksi.
 
-Pastikan `ANDROID_HOME` dan `ANDROID_SDK_ROOT` menunjuk ke SDK yang sama. Masukkan `platform-tools` dan Android SDK Command-line Tools ke dalam `PATH`, lalu jalankan:
+Jika HTTP diperlukan pada pengembangan lokal, gunakan konfigurasi keamanan jaringan yang dibatasi untuk lingkungan pengembangan. Jangan menerapkan konfigurasi cleartext global pada aplikasi produksi.
+
+### NFC Tidak Tersedia
+
+Pastikan perangkat:
+
+- Memiliki perangkat keras NFC.
+- Mendukung fitur NFC.
+- Mengaktifkan NFC melalui pengaturan Android.
+
+NFC bersifat opsional untuk instalasi aplikasi, tetapi diperlukan untuk alur RFID dan check-in berbasis NFC.
+
+Keberadaan package `flutter_nfc_kit` tidak menjamin kompatibilitas terhadap seluruh jenis kartu.
+
+### Printer Bluetooth Tidak Terhubung
+
+Periksa beberapa hal berikut:
+
+- Bluetooth perangkat aktif.
+- Printer sudah dipasangkan.
+- Izin Bluetooth telah diberikan.
+- Printer kompatibel dengan protokol yang digunakan aplikasi.
+- Printer berada dalam jangkauan koneksi.
+
+### Android SDK Tidak Terdeteksi
+
+Pastikan variabel berikut menunjuk ke direktori SDK yang sama:
+
+```bash
+echo "$ANDROID_HOME"
+echo "$ANDROID_SDK_ROOT"
+```
+
+Periksa juga konfigurasi `PATH` dan pastikan direktori berikut tersedia:
+
+```text
+$ANDROID_HOME/cmdline-tools/latest/bin
+$ANDROID_HOME/platform-tools
+```
+
+Kemudian jalankan:
 
 ```bash
 flutter doctor -v
 ```
 
-### Terdapat beberapa instalasi ADB
+### Terdapat Beberapa Instalasi ADB
+
+Periksa lokasi ADB:
 
 ```bash
 type -a adb
 adb version
 ```
 
-Letakkan `$ANDROID_HOME/platform-tools` lebih awal pada `PATH`. Jangan menghapus instalasi sistem tanpa memahami dependensinya.
+Pastikan Android SDK yang digunakan berada lebih awal pada `PATH`.
 
-### Lisensi Android belum diterima
+Jangan menghapus instalasi sistem tanpa memahami dependensi yang menggunakannya.
+
+### Lisensi Android Belum Diterima
+
+Jalankan:
 
 ```bash
 sdkmanager --licenses
 flutter doctor --android-licenses
 ```
 
-Kemudian jalankan kembali `flutter doctor -v`.
+Setelah selesai, periksa kembali:
 
-### Konfigurasi Firebase tidak tersedia
+```bash
+flutter doctor -v
+```
 
-Pastikan `firebase.json`, `lib/firebase_options.dart`, dan file Google Services Android berasal dari proyek Firebase serta Android application ID yang sesuai. Generate ulang konfigurasi menggunakan prosedur resmi FlutterFire jika menggunakan project lain.
+### Konfigurasi Firebase Tidak Tersedia
 
-### Dependensi Composer/PHP gagal
+Pastikan file berikut tersedia dan sesuai dengan proyek Firebase:
 
-Pastikan PHP memenuhi `^8.3`, Composer tersedia, lalu dari backend jalankan:
+```text
+firebase.json
+lib/firebase_options.dart
+android/app/google-services.json
+```
+
+Jika menggunakan proyek Firebase lain, buat ulang konfigurasi melalui prosedur resmi FlutterFire.
+
+Pastikan Android application ID sesuai:
+
+```text
+com.powergym.mobile
+```
+
+### Dependency Composer atau PHP Gagal
+
+Pastikan PHP memenuhi persyaratan `^8.3` dan Composer sudah tersedia.
+
+Dari direktori backend, jalankan:
 
 ```bash
 cd ~/projects/powergym-api
+
 composer install
 composer check-platform-reqs
 ```
 
-Jangan menghapus lockfile sebagai langkah pemecahan masalah pertama.
+Periksa ekstensi PHP yang diperlukan apabila proses instalasi masih mengalami error.
 
-### Koneksi database backend gagal
+Jangan menghapus `composer.lock` sebagai langkah troubleshooting pertama.
 
-Pastikan layanan MySQL/MariaDB berjalan, database yang dituju sudah dibuat, dan nilai `.env` sesuai dengan layanan tersebut. Jangan menjalankan perintah destruktif terhadap database yang belum dikenali.
+### Koneksi Database Backend Gagal
 
-### Login pengembangan gagal setelah seeding
+Periksa hal berikut:
 
-Pastikan migration sudah dijalankan terhadap database pengembangan yang benar, kemudian jalankan `DatabaseSeeder` sesuai petunjuk backend. Periksa bahwa `RoleSeeder` berjalan sebelum `UserSeeder`. Ingat bahwa variabel `SEED_OWNER_PASSWORD`, `SEED_ADMIN_PASSWORD`, dan `SEED_KASIR_PASSWORD` tidak dibaca oleh `UserSeeder` saat ini.
+- Layanan MySQL/MariaDB sedang berjalan.
+- Database pengembangan sudah dibuat.
+- `DB_HOST` dan `DB_PORT` sesuai.
+- Nama database pada `.env` benar.
+- Username dan password database sesuai.
 
-## Keterbatasan yang diketahui
+Jangan menjalankan perintah destruktif terhadap database yang belum diketahui.
 
-- HTTP LAN pada Android APK rilis belum diverifikasi melalui runtime.
-- Konfigurasi cleartext belum tersedia dalam kode sumber Android saat ini.
-- Konfigurasi HTTPS untuk produksi belum diverifikasi dari repositori ini.
-- Penandatanganan rilis masih menggunakan keystore debug; penandatanganan produksi dan Play App Signing belum dikonfigurasi.
-- Angka minimum RAM dan penyimpanan belum ditentukan melalui pengujian benchmark.
-- Kompatibilitas kartu/chip RFID spesifik belum ditetapkan.
-- Pengiriman FCM secara menyeluruh, perilaku API aktif, NFC pada perangkat, dan alur kerja printer memerlukan pengujian terpisah.
+### Login Pengembangan Gagal Setelah Seeding
+
+Pastikan migration sudah dijalankan terhadap database pengembangan yang benar.
+
+Kemudian jalankan `DatabaseSeeder` sesuai prosedur penyiapan backend.
+
+Periksa urutan seeder, khususnya:
+
+1. `RoleSeeder`.
+2. `UserSeeder`.
+
+Perhatikan juga bahwa variabel `SEED_OWNER_PASSWORD`, `SEED_ADMIN_PASSWORD`, dan `SEED_KASIR_PASSWORD` belum digunakan oleh implementasi `UserSeeder` saat ini.
+
+## Keterbatasan yang Diketahui
+
+Beberapa bagian PowerGym Mobile masih memiliki keterbatasan konfigurasi atau membutuhkan pengujian tambahan:
+
+- HTTP LAN pada Android APK release belum diuji melalui runtime.
+- Konfigurasi cleartext Android belum tersedia secara eksplisit.
+- Konfigurasi HTTPS untuk deployment produksi belum disiapkan sebagai konfigurasi backend yang terverifikasi.
+- Penandatanganan APK release masih menggunakan konfigurasi debug.
+- Keystore produksi dan Google Play App Signing belum dikonfigurasi.
+- Persyaratan minimum RAM dan penyimpanan belum ditentukan melalui pengujian benchmark.
+- Kompatibilitas kartu dan chip RFID tertentu belum ditetapkan.
+- Pengiriman FCM secara menyeluruh memerlukan pengujian tambahan.
+- Perilaku API aktif, NFC pada perangkat, dan pencetakan Bluetooth bergantung pada konfigurasi lingkungan serta perangkat yang digunakan.
 - Runner Linux, Windows, dan macOS belum tersedia.
-- Tidak ditemukan URL layanan AI atau integrasi AI dalam kode sumber Mobile.
-- URL remote repositori Mobile telah ditetapkan ke https://github.com/alhilalakbar/powergym_mobile.git. Keberhasilan akses clone tetap bergantung pada ketersediaan repositori dan izin akses akun GitHub.
+- Tidak terdapat URL layanan AI atau integrasi AI dalam source code Mobile.
 
-## Dokumentasi resmi
+Repositori Mobile menggunakan remote GitHub berikut:
 
-- Instalasi Flutter: <https://docs.flutter.dev/install>
-- Deployment Android dengan Flutter: <https://docs.flutter.dev/deployment/android>
-- Pengujian Flutter: <https://docs.flutter.dev/testing>
-- Android SDK Manager: <https://developer.android.com/tools/sdkmanager>
-- Manifest Android: <https://developer.android.com/guide/topics/manifest/manifest-intro>
-- Konfigurasi Keamanan Jaringan Android: <https://developer.android.com/privacy-and-security/security-config>
-- Firebase untuk Flutter: <https://firebase.google.com/docs/flutter/setup>
-- Repositori PowerGym API: <https://github.com/alhilalakbar/powergym-api>
-- Spesifikasi Xiaomi Redmi 13C: <https://www.mi.com/global/product/redmi-13c/specs/>
+https://github.com/alhilalakbar/powergym_mobile.git
 
-## Kebijakan proyek
+Ketersediaan repositori dan akses clone mengikuti pengaturan akses pada GitHub.
 
-Proyek ini merupakan aplikasi internal dan tidak dipublikasikan ke pub.dev (`publish_to: none` pada `pubspec.yaml`). Ikuti kebijakan proyek terkait API, kredensial, keamanan database, dan distribusi rilis. Jangan pernah melakukan commit terhadap informasi rahasia atau menggunakan aplikasi Flutter sebagai klien database secara langsung.
+## Dokumentasi Resmi
+
+Dokumentasi berikut dapat digunakan sebagai referensi pengembangan:
+
+| Dokumentasi | Tautan |
+|---|---|
+| Instalasi Flutter | https://docs.flutter.dev/install |
+| Deployment Android dengan Flutter | https://docs.flutter.dev/deployment/android |
+| Pengujian Flutter | https://docs.flutter.dev/testing |
+| Android SDK Manager | https://developer.android.com/tools/sdkmanager |
+| Android Manifest | https://developer.android.com/guide/topics/manifest/manifest-intro |
+| Android Network Security Configuration | https://developer.android.com/privacy-and-security/security-config |
+| Firebase untuk Flutter | https://firebase.google.com/docs/flutter/setup |
+| PowerGym API | https://github.com/alhilalakbar/powergym-api |
+| Xiaomi Redmi 13C Specifications | https://www.mi.com/global/product/redmi-13c/specs/ |
+
+## Kebijakan Proyek
+
+PowerGym Mobile merupakan aplikasi internal untuk mendukung operasional pusat kebugaran.
+
+Proyek ini tidak dipublikasikan ke pub.dev, sesuai konfigurasi:
+
+```yaml
+publish_to: none
+```
+
+Dalam pengembangan dan penggunaan aplikasi, perhatikan beberapa ketentuan berikut:
+
+1. Gunakan PowerGym API sebagai satu-satunya jalur komunikasi antara aplikasi Mobile dan database.
+2. Jangan mengakses database secara langsung dari aplikasi Flutter.
+3. Terapkan autentikasi dan otorisasi pada backend.
+4. Jangan menyimpan kredensial, token, atau informasi rahasia dalam source code maupun repositori Git.
+5. Gunakan konfigurasi HTTPS untuk lingkungan produksi.
+6. Gunakan konfigurasi penandatanganan produksi sebelum mendistribusikan aplikasi kepada pengguna akhir.
+7. Pertahankan konsistensi dependency melalui `pubspec.lock`.
+
+Pengembangan PowerGym Mobile dan PowerGym API dilakukan sebagai dua komponen yang saling terintegrasi, dengan tanggung jawab masing-masing pada sisi aplikasi dan backend.
