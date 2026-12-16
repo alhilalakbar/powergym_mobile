@@ -211,7 +211,7 @@ class PrinterController extends Notifier<PrinterState> {
         0x1B,
         0x61,
         0x01,
-        ...'POWER GYM\nTEST PRINT\n'.codeUnits,
+        ...'POWER GYM\nTEST PRINT\nTesting Doang\nManchester United Till Die'.codeUnits,
         0x1B,
         0x61,
         0x00,

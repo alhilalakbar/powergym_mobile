@@ -14,10 +14,14 @@ class TransactionDocumentPreviewPage extends StatefulWidget {
     required this.bytes,
     super.key,
     this.onPrint,
+    this.pdfDocumentLoader,
+    this.documentService = const TransactionDocumentService(),
   });
   final String title, filename;
   final Uint8List bytes;
   final Future<void> Function()? onPrint;
+  final Future<PdfDocument> Function(Uint8List bytes)? pdfDocumentLoader;
+  final TransactionDocumentService documentService;
   @override
   State<TransactionDocumentPreviewPage> createState() =>
       _TransactionDocumentPreviewPageState();
@@ -36,7 +40,10 @@ class _TransactionDocumentPreviewPageState
 
   Future<void> _open() async {
     try {
-      final doc = await PdfDocument.openData(widget.bytes);
+      final loader = widget.pdfDocumentLoader;
+      final doc = loader == null
+          ? await PdfDocument.openData(widget.bytes)
+          : await loader(widget.bytes);
       if (!mounted) {
         await doc.close();
         return;
@@ -58,7 +65,7 @@ class _TransactionDocumentPreviewPageState
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
-      final ok = await const TransactionDocumentService().save(
+      final ok = await widget.documentService.save(
         bytes: widget.bytes,
         filename: widget.filename,
       );
@@ -73,17 +80,24 @@ class _TransactionDocumentPreviewPageState
 
   Future<void> _share() async {
     setState(() => _busy = true);
+
     try {
-      final status = await const TransactionDocumentService().share(
+      final status = await widget.documentService.share(
         bytes: widget.bytes,
         filename: widget.filename,
       );
-      if (mounted && status == ShareResultStatus.unavailable)
+
+      if (mounted && status == ShareResultStatus.unavailable) {
         _message('Berbagi tidak tersedia pada perangkat ini.');
+      }
     } catch (e) {
-      if (mounted) _message('PDF gagal dibagikan: $e');
+      if (mounted) {
+        _message('PDF gagal dibagikan: $e');
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 

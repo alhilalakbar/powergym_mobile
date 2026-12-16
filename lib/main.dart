@@ -1,10 +1,8 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:powergym_mobile/firebase_options.dart';
 import 'package:powergym_mobile/core/router/app_router.dart';
 import 'package:powergym_mobile/core/theme/app_theme.dart';

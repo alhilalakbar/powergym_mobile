@@ -16,7 +16,7 @@ class PrinterSettingsPage extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           Text(
-            'DIGIT UP DT-58D · Bluetooth Classic SPP',
+            'Pilih Printer Thermal yang ingin dihubungkan',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.md),
