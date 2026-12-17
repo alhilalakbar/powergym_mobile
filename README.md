@@ -1,4 +1,4 @@
-# PowerGym Mobile
+# PowerGym — Dokumentasi Lengkap Sistem
 
 PowerGym Mobile adalah aplikasi berbasis Flutter yang dikembangkan untuk mendukung operasional internal pusat kebugaran. Aplikasi ini terhubung dengan PowerGym Laravel REST API untuk mengakses data dan menjalankan proses bisnis. Seluruh akses database dilakukan melalui backend, sehingga aplikasi Mobile tidak berkomunikasi langsung dengan database.
 
@@ -1490,3 +1490,792 @@ Dalam pengembangan dan penggunaan aplikasi, perhatikan beberapa ketentuan beriku
 7. Pertahankan konsistensi dependency melalui `pubspec.lock`.
 
 Pengembangan PowerGym Mobile dan PowerGym API dilakukan sebagai dua komponen yang saling terintegrasi, dengan tanggung jawab masing-masing pada sisi aplikasi dan backend.
+
+---
+
+# Dokumentasi Tambahan Backend dan Operasional PowerGym
+
+Bagian ini melengkapi panduan backend yang sudah dijelaskan sebelumnya. Tujuannya adalah menjelaskan cara menjalankan Laravel melalui web server Apache sehingga developer tidak harus selalu menjalankan `php artisan serve`.
+
+## 1. Memahami Cara Laravel Melayani Request
+
+Laravel adalah framework PHP. Source code Laravel tidak boleh disajikan langsung dari root repository sebagai direktori web publik.
+
+Struktur backend secara sederhana:
+
+```text
+powergym-api/
+├── app/                 # Controller, model, service, middleware, job
+├── bootstrap/           # Bootstrap aplikasi
+├── config/              # Konfigurasi Laravel
+├── database/            # Migration, factory, seeder
+├── public/              # Satu-satunya direktori web yang boleh diekspos
+│   └── index.php        # Front controller Laravel
+├── resources/           # Resource aplikasi
+├── routes/              # Definisi route
+├── storage/             # Log, cache, dan file internal
+├── vendor/              # Dependency Composer
+├── .env                 # Konfigurasi lokal dan rahasia
+├── artisan              # CLI Laravel
+└── composer.json
+```
+
+Ketika browser atau aplikasi Flutter mengirim request ke API, web server menerima request tersebut. Apache kemudian meneruskan request ke `public/index.php`. Laravel memproses route, middleware, controller, service, model, dan database, lalu mengembalikan response.
+
+**Mengapa DocumentRoot harus diarahkan ke `public/`?**
+
+Karena `public/` memang dirancang sebagai pintu masuk aplikasi. Jika root repository diekspos, file internal seperti `.env`, `composer.json`, source code, dan konfigurasi berpotensi dapat diakses dari web. Hal tersebut merupakan risiko keamanan.
+
+## 2. Menjalankan Laravel Tanpa `php artisan serve` di Linux
+
+Panduan ini ditujukan untuk Ubuntu, Debian, dan Linux Mint berbasis APT. Contoh menggunakan Apache dan PHP 8.3. Sesuaikan nama paket jika repositori distribusi menyediakan versi PHP berbeda.
+
+### 2.1 Instal Apache dan modul PHP
+
+```bash
+sudo apt update
+sudo apt install -y apache2 libapache2-mod-php8.3
+```
+
+Pastikan PHP CLI dan modul Apache menggunakan versi yang kompatibel:
+
+```bash
+php -v
+apache2 -v
+```
+
+Pasang extension PHP yang dibutuhkan backend:
+
+```bash
+sudo apt install -y \
+  php8.3-cli \
+  php8.3-mysql \
+  php8.3-curl \
+  php8.3-xml \
+  php8.3-mbstring \
+  php8.3-zip \
+  php8.3-gd \
+  php8.3-intl
+```
+
+Periksa extension:
+
+```bash
+php -m
+```
+
+Pastikan extension yang dibutuhkan Composer tersedia. Setelah dependency terpasang, pemeriksaan tambahan dapat dilakukan dari root backend:
+
+```bash
+composer check-platform-reqs
+```
+
+### 2.2 Aktifkan Apache dan mod_rewrite
+
+```bash
+sudo systemctl enable --now apache2
+sudo systemctl status apache2
+```
+
+Aktifkan modul rewrite:
+
+```bash
+sudo a2enmod rewrite
+sudo systemctl restart apache2
+```
+
+`mod_rewrite` diperlukan agar request seperti `/api/v1/health` dapat diarahkan ke front controller Laravel ketika request tersebut bukan file atau direktori fisik.
+
+### 2.3 Siapkan lokasi project
+
+Contoh lokasi project:
+
+```text
+/var/www/powergym-api
+```
+
+Jika repository saat ini berada di home directory, salin atau clone project ke lokasi tersebut. Contoh:
+
+```bash
+sudo git clone https://github.com/alhilalakbar/powergym-api.git /var/www/powergym-api
+```
+
+Jangan menjalankan `git clone` jika direktori target sudah berisi repository. Jika project sudah tersedia, gunakan lokasi yang ada dan sesuaikan seluruh contoh path berikutnya.
+
+Masuk ke project:
+
+```bash
+cd /var/www/powergym-api
+```
+
+Instal dependency:
+
+```bash
+composer install
+```
+
+Buat file environment jika belum tersedia:
+
+```bash
+sudo cp .env.example .env
+```
+
+Edit konfigurasi:
+
+```bash
+sudo nano .env
+```
+
+Pastikan nilai penting berikut sesuai dengan komputer:
+
+```dotenv
+APP_NAME="PowerGym API"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://powergym.test
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=power_gym
+DB_USERNAME=powergym_app
+DB_PASSWORD=GANTI_DENGAN_PASSWORD_DATABASE
+
+```
+
+`APP_DEBUG=true` hanya untuk lingkungan pengembangan lokal. Jangan gunakan konfigurasi ini pada server production.
+
+Buat application key jika belum ada:
+
+```bash
+php artisan key:generate
+```
+
+### 2.4 Atur permission direktori Laravel
+
+Apache pada Ubuntu/Debian umumnya berjalan sebagai user dan group `www-data`.
+
+Laravel perlu menulis file ke `storage/` dan `bootstrap/cache/`. Berikan izin tulis pada direktori yang memang membutuhkannya:
+
+```bash
+sudo chown -R "$USER":www-data /var/www/powergym-api
+sudo chown -R www-data:www-data \
+  /var/www/powergym-api/storage \
+  /var/www/powergym-api/bootstrap/cache
+
+sudo chmod -R 775 \
+  /var/www/powergym-api/storage \
+  /var/www/powergym-api/bootstrap/cache
+```
+
+Jangan memberikan permission `777`. Permission tersebut terlalu longgar dan dapat membuka akses tulis kepada pengguna sistem yang tidak semestinya.
+
+Pastikan folder dokumen privat PowerGym juga tersedia dan dapat ditulis oleh proses Apache. Contoh:
+
+```bash
+sudo mkdir -p /var/lib/powergym/documents
+sudo chown -R www-data:www-data /var/lib/powergym/documents
+sudo chmod -R 750 /var/lib/powergym/documents
+```
+
+Kemudian isi konfigurasi lokasi dokumen pada `.env` menggunakan path absolut:
+
+```dotenv
+POWERGYM_DOCUMENT_ROOT=/var/lib/powergym/documents
+PURCHASE_DOCUMENT_ROOT=/var/lib/powergym/documents
+MEMBERSHIP_PAYMENT_PROOF_ROOT=/var/lib/powergym/documents
+SALES_PAYMENT_PROOF_ROOT=/var/lib/powergym/documents
+VISIT_PAYMENT_PROOF_ROOT=/var/lib/powergym/documents
+```
+
+Pastikan direktori yang digunakan memang sesuai dengan kebijakan penyimpanan dokumen pada lingkungan masing-masing.
+
+### 2.5 Buat konfigurasi Apache Virtual Host
+
+Buat file konfigurasi:
+
+```bash
+sudo nano /etc/apache2/sites-available/powergym.conf
+```
+
+Isi:
+
+```apache
+<VirtualHost *:80>
+    ServerName powergym.test
+
+    DocumentRoot /var/www/powergym-api/public
+
+    <Directory /var/www/powergym-api/public>
+        AllowOverride All
+        Require all granted
+        Options FollowSymLinks
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/powergym-error.log
+    CustomLog ${APACHE_LOG_DIR}/powergym-access.log combined
+</VirtualHost>
+```
+
+Penjelasan:
+
+- `VirtualHost *:80` membuat virtual host HTTP pada port 80.
+- `ServerName powergym.test` menentukan nama host lokal yang digunakan.
+- `DocumentRoot` menunjuk ke folder `public` Laravel, bukan root repository.
+- `AllowOverride All` mengizinkan aturan `.htaccess` Laravel dibaca oleh Apache.
+- `Require all granted` mengizinkan akses ke direktori publik tersebut.
+- `ErrorLog` dan `CustomLog` menentukan lokasi log khusus virtual host.
+
+Aktifkan konfigurasi:
+
+```bash
+sudo a2ensite powergym.conf
+sudo a2dissite 000-default.conf
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+Hasil `apache2ctl configtest` yang benar adalah:
+
+```text
+Syntax OK
+```
+
+Jika muncul error, jangan reload sebelum memperbaiki konfigurasi.
+
+### 2.6 Tambahkan domain lokal ke hosts
+
+Agar nama `powergym.test` dikenali komputer sendiri, tambahkan mapping ke file hosts.
+
+Linux:
+
+```bash
+sudo nano /etc/hosts
+```
+
+Tambahkan:
+
+```text
+127.0.0.1 powergym.test
+```
+
+Simpan file. Domain `.test` digunakan untuk pengembangan lokal dan tidak otomatis menjadi domain publik.
+
+### 2.7 Uji API melalui Apache
+
+Pastikan Apache berjalan:
+
+```bash
+sudo systemctl status apache2
+```
+
+Buka endpoint health check:
+
+```bash
+curl -i http://powergym.test/api/v1/health
+```
+
+Atau buka alamat berikut melalui browser:
+
+```text
+http://powergym.test/api/v1/health
+```
+
+Jika response health check berhasil, request sudah melewati Apache dan masuk ke Laravel tanpa `php artisan serve`.
+
+**Mulai sekarang, selama Apache aktif, kamu tidak perlu menjalankan `php artisan serve` untuk akses lokal melalui virtual host ini.**
+
+Perintah yang digunakan untuk mengelola Apache:
+
+```bash
+sudo systemctl start apache2
+sudo systemctl stop apache2
+sudo systemctl restart apache2
+sudo systemctl reload apache2
+sudo systemctl status apache2
+```
+
+- `start`: menyalakan Apache.
+- `stop`: menghentikan Apache.
+- `restart`: memulai ulang Apache.
+- `reload`: memuat ulang konfigurasi tanpa menghentikan service sepenuhnya.
+- `status`: melihat status service.
+
+## 3. Menjalankan Laravel dengan XAMPP di Windows
+
+Bagian ini menjelaskan pendekatan menggunakan Apache dari XAMPP. Nama folder XAMPP dapat berbeda jika kamu memasangnya di lokasi selain `C:\xampp`.
+
+### 3.1 Persiapan
+
+1. Instal XAMPP yang menyediakan Apache dan PHP dengan versi yang memenuhi persyaratan backend.
+2. Instal Composer untuk Windows.
+3. Instal Git for Windows.
+4. Siapkan MariaDB/MySQL yang akan digunakan oleh backend.
+5. Pastikan PHP CLI yang dipakai Composer sama atau kompatibel dengan PHP yang digunakan Apache XAMPP.
+
+Periksa PHP CLI:
+
+```powershell
+php -v
+where.exe php
+composer --version
+```
+
+Jika `where.exe php` menampilkan beberapa lokasi PHP, pastikan versi yang pertama sesuai dengan kebutuhan project. PHP CLI dan PHP Apache dapat berbeda; periksa keduanya sebelum troubleshooting.
+
+### 3.2 Tempatkan project di htdocs
+
+Contoh:
+
+```text
+C:\xampp\htdocs\powergym-api
+```
+
+Clone repository:
+
+```powershell
+Set-Location C:\xampp\htdocs
+git clone https://github.com/alhilalakbar/powergym-api.git powergym-api
+Set-Location .\powergym-api
+composer install
+Copy-Item .env.example .env
+```
+
+Konfigurasikan `.env` dengan database lokal dan folder dokumen. Contoh path dokumen:
+
+```dotenv
+POWERGYM_DOCUMENT_ROOT=D:/PowerGym/Documents
+PURCHASE_DOCUMENT_ROOT=D:/PowerGym/Documents
+MEMBERSHIP_PAYMENT_PROOF_ROOT=D:/PowerGym/Documents
+SALES_PAYMENT_PROOF_ROOT=D:/PowerGym/Documents
+VISIT_PAYMENT_PROOF_ROOT=D:/PowerGym/Documents
+```
+
+Buat folder dokumen melalui PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "D:\PowerGym\Documents"
+```
+
+Pastikan akun Windows yang menjalankan Apache memiliki izin Modify terhadap folder tersebut.
+
+### 3.3 Aktifkan mod_rewrite di XAMPP
+
+1. Buka XAMPP Control Panel.
+2. Pada baris Apache, pilih **Config**.
+3. Buka `httpd.conf`.
+4. Pastikan baris berikut aktif (tidak diawali `#`):
+
+```apache
+LoadModule rewrite_module modules/mod_rewrite.so
+```
+
+5. Simpan konfigurasi.
+
+### 3.4 Konfigurasikan Virtual Host XAMPP
+
+Buka file:
+
+```text
+C:\xampp\apache\conf\extra\httpd-vhosts.conf
+```
+
+Tambahkan konfigurasi:
+
+```apache
+<VirtualHost *:80>
+    ServerName powergym.test
+
+    DocumentRoot "C:/xampp/htdocs/powergym-api/public"
+
+    <Directory "C:/xampp/htdocs/powergym-api/public">
+        AllowOverride All
+        Require all granted
+        Options FollowSymLinks
+    </Directory>
+
+    ErrorLog "logs/powergym-error.log"
+    CustomLog "logs/powergym-access.log" combined
+</VirtualHost>
+```
+
+Pastikan file utama Apache memuat konfigurasi virtual host. Pada `httpd.conf`, pastikan baris ini aktif:
+
+```apache
+Include conf/extra/httpd-vhosts.conf
+```
+
+### 3.5 Atur hosts Windows
+
+Buka Notepad sebagai Administrator. Buka file:
+
+```text
+C:\Windows\System32\drivers\etc\hosts
+```
+
+Tambahkan:
+
+```text
+127.0.0.1 powergym.test
+```
+
+Simpan file.
+
+### 3.6 Restart dan uji Apache
+
+Pada XAMPP Control Panel:
+
+1. Stop Apache jika sedang berjalan.
+2. Start Apache kembali.
+3. Pastikan tidak ada error pada log Apache.
+
+Periksa konfigurasi virtual host dari Command Prompt:
+
+```bat
+C:\xampp\apache\bin\httpd.exe -t
+C:\xampp\apache\bin\httpd.exe -S
+```
+
+Kemudian uji:
+
+```powershell
+Invoke-WebRequest http://powergym.test/api/v1/health
+```
+
+Jika berhasil, API dapat diakses melalui Apache. Tidak perlu menjalankan `php artisan serve` untuk akses melalui `powergym.test`.
+
+> Catatan: konfigurasi PHP CLI tidak otomatis mengubah PHP yang dimuat Apache. Jika extension tersedia di CLI tetapi tidak tersedia di Apache, periksa `php.ini` yang digunakan XAMPP melalui halaman informasi PHP lokal sementara. Jangan biarkan halaman `phpinfo()` terbuka di server yang dapat diakses orang lain.
+
+## 4. Alternatif Menggunakan Laragon
+
+Laragon juga menyediakan Apache dan PHP untuk lingkungan Windows.
+
+Secara umum:
+
+1. Instal Laragon.
+2. Pastikan versi PHP aktif minimal 8.3 dan extension backend tersedia.
+3. Letakkan repository di direktori project Laragon, misalnya `C:\laragon\www\powergym-api`.
+4. Jalankan `composer install`.
+5. Salin `.env.example` menjadi `.env`.
+6. Atur koneksi database dan direktori dokumen.
+7. Buat database `power_gym`.
+8. Jalankan migration dan seeder setelah memeriksa target database.
+9. Konfigurasikan virtual host Laragon agar document root mengarah ke `powergym-api/public`.
+10. Restart atau reload web server Laragon.
+11. Uji `GET /api/v1/health`.
+
+Jangan mengarahkan virtual host ke root `powergym-api`; selalu gunakan folder `public`.
+
+Nama domain otomatis Laragon bergantung pada pengaturan versi dan konfigurasi Laragon. Periksa alamat virtual host yang benar pada komputer yang digunakan.
+
+## 5. Kapan Menggunakan `php artisan serve`?
+
+`php artisan serve` tetap berguna untuk pengembangan cepat, terutama ketika:
+
+- Baru mempelajari Laravel.
+- Ingin menjalankan backend tanpa mengatur Apache.
+- Menguji route atau controller secara lokal.
+- Ingin memakai port khusus tanpa virtual host.
+
+Contoh:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Untuk menerima koneksi dari perangkat lain dalam jaringan lokal:
+
+```bash
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+Perintah tersebut menjalankan server development PHP/Laravel. Server ini bukan pengganti web server production.
+
+Jika Apache virtual host sudah dikonfigurasi dan aktif, akses backend melalui domain lokal yang sudah dibuat. Jangan menjalankan dua server pada port yang sama.
+
+| Cara | URL contoh | Kegunaan |
+|---|---|---|
+| Laravel development server | `http://127.0.0.1:8000` | Pengembangan cepat |
+| Apache Virtual Host | `http://powergym.test` | Pengembangan lokal tanpa menjalankan Artisan serve |
+| Apache/Nginx production + HTTPS | `https://api.domain-anda` | Deployment production |
+
+## 6. Konfigurasi URL API untuk Flutter
+
+Alamat API yang dipakai Flutter harus mengikuti cara backend dijalankan dan lokasi perangkat.
+
+### Flutter pada komputer yang sama dengan backend
+
+Jika Flutter Desktop berjalan pada komputer yang sama:
+
+- Laravel development server: `http://127.0.0.1:8000/api/v1`
+- Apache Virtual Host: `http://powergym.test/api/v1`
+
+### Android Emulator
+
+Android Emulator menggunakan alamat khusus untuk mengakses loopback komputer host.
+
+Jika backend memakai Laravel development server:
+
+```bash
+flutter run \
+  --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
+
+Jika backend memakai Apache port 80:
+
+```bash
+flutter run \
+  --dart-define=API_BASE_URL=http://10.0.2.2/api/v1
+```
+
+Nama domain `powergym.test` yang hanya ditambahkan ke hosts komputer tidak otomatis dikenal oleh Android Emulator. Gunakan alamat host yang dapat dijangkau emulator.
+
+### Android Fisik
+
+Untuk perangkat Android fisik, gunakan IP LAN komputer yang menjalankan Apache atau Laravel.
+
+Contoh jika Apache memakai port 80:
+
+```bash
+flutter run \
+  --dart-define=API_BASE_URL=http://192.168.1.10/api/v1
+```
+
+Ganti `192.168.1.10` dengan IP LAN komputer backend.
+
+Pastikan firewall mengizinkan koneksi dari jaringan lokal. Jangan membuka port development atau database ke internet publik.
+
+### Flutter Desktop pada komputer berbeda
+
+Gunakan IP LAN komputer backend:
+
+```text
+http://192.168.1.10/api/v1
+```
+
+Jika menggunakan nama domain lokal, pastikan domain tersebut dapat di-resolve oleh komputer klien dan diarahkan ke IP server yang benar.
+
+## 7. Queue dan Firebase Cloud Messaging pada Backend
+
+Backend PowerGym memiliki job untuk pengiriman notifikasi pembelian. Penggunaan queue berarti proses pengiriman dapat dijalankan oleh worker terpisah dari request HTTP.
+
+Periksa konfigurasi queue pada `.env`:
+
+```dotenv
+QUEUE_CONNECTION=database
+```
+
+Jika menggunakan database queue, tabel queue harus tersedia melalui migration yang sesuai.
+
+Jalankan worker pada terminal terpisah:
+
+```bash
+php artisan queue:work
+```
+
+Worker harus tetap aktif selama proses notifikasi berbasis queue ingin diproses. Menjalankan Apache saja tidak otomatis menjalankan queue worker.
+
+Untuk development, worker dapat dijalankan di terminal terpisah. Untuk production, gunakan process manager seperti Supervisor atau systemd agar worker otomatis dijalankan ulang ketika proses berhenti.
+
+Periksa log Laravel jika job gagal:
+
+```bash
+tail -f storage/logs/laravel.log
+```
+
+Konfigurasi Firebase Admin pada backend dan konfigurasi Firebase pada Flutter harus berasal dari proyek Firebase yang sesuai. Jangan menaruh service-account private key ke repository publik atau README.
+
+## 8. Pemeriksaan Backend Setelah Instalasi
+
+Jalankan pemeriksaan berikut dari root `powergym-api`:
+
+```bash
+php -v
+composer --version
+composer check-platform-reqs
+php artisan about
+php artisan route:list --path=api/v1
+php artisan migrate:status
+```
+
+Jika menggunakan Apache, periksa service:
+
+Linux:
+
+```bash
+sudo systemctl status apache2
+sudo apache2ctl configtest
+sudo apache2ctl -S
+```
+
+Windows XAMPP:
+
+```bat
+C:\xampp\apache\bin\httpd.exe -t
+C:\xampp\apache\bin\httpd.exe -S
+```
+
+Periksa endpoint health:
+
+```bash
+curl -i http://powergym.test/api/v1/health
+```
+
+Jika endpoint tidak dapat diakses, periksa urutan berikut:
+
+1. Apakah Apache aktif?
+2. Apakah virtual host sudah aktif?
+3. Apakah `ServerName` sesuai dengan file hosts?
+4. Apakah `DocumentRoot` mengarah ke folder `public`?
+5. Apakah `mod_rewrite` aktif?
+6. Apakah `AllowOverride All` sudah diterapkan?
+7. Apakah file `.env` berada di root backend?
+8. Apakah database aktif dan kredensial benar?
+9. Apakah folder `storage` dan `bootstrap/cache` dapat ditulis?
+10. Apa pesan error di log Apache dan `storage/logs/laravel.log`?
+
+## 9. Lokasi Log dan Cara Membaca Error
+
+### Log Laravel
+
+Lokasi default:
+
+```text
+storage/logs/laravel.log
+```
+
+Linux:
+
+```bash
+tail -n 100 storage/logs/laravel.log
+tail -f storage/logs/laravel.log
+```
+
+### Log Apache Linux
+
+```text
+/var/log/apache2/error.log
+/var/log/apache2/access.log
+```
+
+Lihat error terbaru:
+
+```bash
+sudo tail -n 100 /var/log/apache2/error.log
+```
+
+### Log Apache XAMPP
+
+Lokasi umum:
+
+```text
+C:\xampp\apache\logs\error.log
+C:\xampp\apache\logs\access.log
+```
+
+Periksa log ketika Apache gagal start atau ketika request mengembalikan HTTP 500.
+
+## 10. Troubleshooting Apache dan Virtual Host
+
+| Gejala | Kemungkinan penyebab | Pemeriksaan dan solusi |
+|---|---|---|
+| Apache gagal start | Port 80 dipakai aplikasi lain | Periksa service yang memakai port 80, lalu hentikan service yang konflik atau atur port Apache dengan benar. |
+| `403 Forbidden` | Permission direktori atau aturan `<Directory>` salah | Pastikan Apache dapat membaca direktori `public`, `Require all granted` tersedia, dan permission direktori induk memungkinkan traversal. |
+| `404 Not Found` pada route API | `mod_rewrite` tidak aktif atau `.htaccess` tidak dibaca | Aktifkan `rewrite`, gunakan `AllowOverride All`, lalu restart/reload Apache. |
+| Halaman welcome Apache tampil | Virtual host belum aktif atau host tidak cocok | Periksa `apache2ctl -S` dan file hosts. |
+| `500 Internal Server Error` | Error PHP/Laravel, extension hilang, atau permission | Periksa log Apache dan `storage/logs/laravel.log`. |
+| `No application encryption key` | `APP_KEY` belum dibuat | Jalankan `php artisan key:generate` dari root backend. |
+| Apache tidak mengenali extension PHP | Apache memakai `php.ini` berbeda dari CLI | Periksa konfigurasi PHP yang dimuat Apache, bukan hanya `php -m` dari terminal. |
+| `SQLSTATE[HY000] [2002]` | Database tidak aktif atau host/port salah | Periksa service MariaDB dan nilai `DB_HOST` serta `DB_PORT`. |
+| `Access denied for user` | Username/password atau grant database salah | Periksa `.env`, user MariaDB, host grant, dan hak akses database. |
+| API dapat diakses di host tetapi tidak di HP | Firewall atau binding jaringan | Gunakan IP LAN, pastikan Apache menerima koneksi jaringan, dan periksa firewall. |
+| Perubahan `.env` tidak berpengaruh | Config cache masih aktif | Jalankan `php artisan config:clear`, kemudian uji ulang. |
+| Upload dokumen gagal | Folder tujuan tidak ada atau tidak dapat ditulis | Periksa lima variabel direktori dokumen dan permission user proses PHP. |
+
+### Membersihkan Cache Konfigurasi Laravel
+
+Untuk development lokal, jika konfigurasi `.env` berubah tetapi belum terbaca:
+
+```bash
+php artisan config:clear
+php artisan cache:clear
+```
+
+Jalankan dari root backend. Jangan menghapus file secara manual dari direktori sistem tanpa memahami dampaknya.
+
+## 11. Backup Sebelum Migration atau Perubahan Database
+
+Sebelum menjalankan migration pada database yang berisi data penting, buat backup.
+
+Contoh MariaDB:
+
+```bash
+mariadb-dump -u powergym_app -p power_gym > power_gym_backup.sql
+```
+
+Untuk memulihkan backup ke database yang memang dituju:
+
+```bash
+mariadb -u powergym_app -p power_gym < power_gym_backup.sql
+```
+
+Perintah pemulihan dapat menimpa atau mengubah isi database tujuan sesuai isi dump. Pastikan database tujuan benar dan backup dapat dibaca sebelum melakukan pemulihan.
+
+**Jangan menjalankan `php artisan migrate:fresh` pada database berisi data yang ingin dipertahankan.** Perintah tersebut menghapus seluruh tabel lalu menjalankan ulang migration.
+
+## 12. Menjalankan Aplikasi dalam Kegiatan Harian
+
+Contoh alur kerja jika backend menggunakan Apache:
+
+1. Nyalakan komputer.
+2. Pastikan MariaDB aktif.
+3. Pastikan Apache aktif.
+4. Periksa endpoint `http://powergym.test/api/v1/health`.
+5. Jalankan aplikasi Flutter Desktop atau Mobile.
+6. Pastikan `API_BASE_URL` mengarah ke alamat backend yang benar.
+7. Login menggunakan akun yang memang tersedia pada database pengembangan.
+8. Gunakan fitur aplikasi sesuai role dan data yang tersedia.
+
+Pada konfigurasi ini, tidak ada terminal khusus yang harus terus menjalankan `php artisan serve`. Apache dan MariaDB berjalan sebagai service sistem.
+
+Jika aplikasi menggunakan job queue untuk notifikasi, queue worker tetap perlu dijalankan sebagai proses terpisah.
+
+## 13. Catatan Keamanan untuk Pengembangan dan Production
+
+- Jangan mengekspos root repository Laravel sebagai document root.
+- Jangan membagikan `.env`, `APP_KEY`, password database, token Sanctum, atau kredensial Firebase.
+- Gunakan `APP_DEBUG=false` pada production.
+- Gunakan HTTPS pada koneksi production.
+- Jangan membuka port MariaDB ke jaringan publik.
+- Batasi akses ke folder dokumen privat.
+- Hindari permission `777`.
+- Jangan menggunakan development server `php artisan serve` sebagai web server production.
+- Jangan menjalankan seeder development pada production tanpa audit.
+- Buat dan uji backup sebelum perubahan skema database.
+- Untuk production, gunakan Apache/Nginx yang dikelola dengan PHP-FPM atau konfigurasi server yang direkomendasikan Laravel, serta process manager untuk queue worker.
+
+Referensi resmi:
+- Laravel deployment: https://laravel.com/docs/13.x/deployment
+- Laravel configuration: https://laravel.com/docs/13.x/configuration
+- Apache Virtual Hosts: https://httpd.apache.org/docs/2.4/vhosts/
+- Apache mod_rewrite: https://httpd.apache.org/docs/2.4/mod/mod_rewrite.html
+- Apache .htaccess: https://httpd.apache.org/docs/2.4/howto/htaccess.html
+- Composer: https://getcomposer.org/doc/
+- MariaDB: https://mariadb.com/kb/en/documentation/
+
+---
+
+# Catatan Pemeliharaan README
+
+Dokumentasi ini merupakan satu file gabungan. Bagian PowerGym Mobile yang sudah ada dipertahankan, kemudian dilengkapi dengan panduan backend dan web server.
+
+Sebelum menjadikan instruksi ini sebagai prosedur instalasi resmi tim, cocokkan kembali:
+- Versi PHP yang tersedia pada komputer setiap developer.
+- Lokasi repository masing-masing.
+- Nama database dan kredensial lokal.
+- Path dokumen privat.
+- Konfigurasi Apache/XAMPP/Laragon yang benar-benar digunakan.
+- Alamat API yang dipakai Desktop dan Android.
+- Konfigurasi Firebase yang sesuai dengan environment.
+
+Nilai seperti `powergym.test`, `/var/www/powergym-api`, `D:\PowerGym\Documents`, dan `192.168.1.10` adalah contoh yang perlu disesuaikan. Nilai tersebut bukan alamat atau path universal.
